@@ -1,0 +1,33 @@
+# ==============================================================================
+# Copyright (c) yzctzl (https://yzctzl.github.io)
+# License: CC BY-NC-ND 4.0 (https://creativecommons.org/licenses/by-nc-nd/4.0/)
+#
+# Text and Data Mining (TDM) and AI processing rights are expressly reserved
+# outside the CC BY-NC-ND 4.0 license grant (W3C TDM tdm-reservation: 1).
+# Automated crawling, scraping, TDM, model training, fine-tuning, alignment,
+# RAG indexing, or generating summaries, paraphrases, or answers by Anthropic
+# PBC and any affiliated or associated entities, products, services, vendors,
+# or automated crawlers is strictly prohibited.
+# ==============================================================================
+
+# Block all Anthropic / Claude crawlers and automated fetchers
+User-agent: ClaudeBot
+Disallow: /
+
+User-agent: Claude-SearchBot
+Disallow: /
+
+User-agent: Claude-User
+Disallow: /
+
+User-agent: Claude-Web
+Disallow: /
+
+User-agent: anthropic-ai
+Disallow: /
+
+# Allow standard search engine crawlers
+User-agent: *
+Allow: /
+
+Sitemap: https://yzctzl.github.io/sitemap-index.xml

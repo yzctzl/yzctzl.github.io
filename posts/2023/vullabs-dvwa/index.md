@@ -32,10 +32,6 @@ Connection: close
 - `None`：无限制
 - `Strict`：完全禁止第三方 Cookie
 
-## SQL Injection
-
-### Blind
-
 ## XSS
 
 ### DOM 型

@@ -103,8 +103,6 @@ recon-ng, netdiscover, shodan, dirb, curl, wordlists,
 Nishang, dns2tp, wenshelld, hydra, apktools, impacket,  
 locate
 
-## WEB SEC
-
 ## 信息收集
 
 系统配置、whois、主机IP、公司人员、安全防御、防火墙 等等

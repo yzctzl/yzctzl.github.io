@@ -18,6 +18,7 @@ aliases: ["/2023/360t7/"]
 这款只能拆机使用 TTL 刷入 UBOOT。
 
 ### 拆机
+
 吹风机狂吹贴纸 1 分钟，用刀片起一小角，撕开后卸下两个螺丝，然后用撬棒从卡口缝隙往外翘开。
 
 安装 [FT232R 驱动](https://www.ftdichip.cn/Drivers/D2XX.htm)，短接 3.3V 和 s1，杜邦线接 RX, TX, GND。

@@ -11,7 +11,7 @@ PyInstaller 是 Python 中常用的打包工具，另一个常用的是 pyexe。
 
 ### 解包
 
-![](https://github-readme-stats.vercel.app/api/pin/?username=extremecoders-re&repo=pyinstxtractor&show_owner=true)
+> 工具仓库：[GitHub · extremecoders-re/pyinstxtractor](https://github.com/extremecoders-re/pyinstxtractor)
 
 使用该项目可以非常方便的解包，但不能解密那些已经加密过的 PYZ 文件
 
@@ -38,7 +38,7 @@ Try Nuitka, Shed Skin(experimental), Cython(uses type annotations for speed), or
 
 ## Awesome Python RE
 
-![](https://github-readme-stats.vercel.app/api/pin/?username=Svenskithesource&repo=awesome-python-re&show_owner=true)
+> 仓库地址：[GitHub · Svenskithesource/awesome-python-re](https://github.com/Svenskithesource/awesome-python-re)
 
 ## scz Python RE
 

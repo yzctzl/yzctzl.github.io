@@ -6,6 +6,7 @@ aliases: ["/2023/Termux_FFmpeg/"]
 ---
 
 ### 环境配置
+
 Termux 编译首先需要准备好环境，这里直接使用官网的 docker。
 
 首先在 Kali 中安装 Docker:
@@ -62,14 +63,17 @@ Termux 默认编译脚本中开启了众多编解码器，所以很容易报错�
 3. 报错：libz.so 架构不兼容，移除 `librav1e`
 
 ### 编译 FFmpeg
+
 ```bash
 ./build-package.sh -a aarch64 ffmpeg
 ```
+
 在编译过程中会自动下载需要包，下面是漫长的等待，在 4C6G 虚拟机中编译了 1~2h。
 
 特别注意：遇到某些包下载失败，首先检查一下其是否存在，必要时要手动更新一下编译脚本。
 
 ### 安装 deb 包
+
 ```bash
 pkg install openssh-tool
 # 推荐 pkg 安装，记得加 路径

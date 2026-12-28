@@ -35,6 +35,7 @@ frida-trace -UF -a "libfqffmpeg.so!*DES*"
 frida-trace -UF -a "libfqffmpeg.so!*hmac*"
 frida-trace -UF -a "libfqffmpeg.so!*RSA*"
 ```
+
 毫无结果。
 
 ### 还在 Demuxer 中吗？
@@ -107,6 +108,7 @@ Java.perform(function () {
 });
 
 ```
+
 对照源码，经过细致的静态分析，发现确实不存在魔改。基于此，其解密过程并不在解复用过程中。
 
 那接下来，怀疑的目标有两个，分别是 `avformat_open_input` 和 `read_thread` 中 `avformat_open_input` 到 `av_read_frame` 之间的部分；因第二部分在 ffplayer 中，先来看第一部分，其在 ffmpeg 中，分析起来更方便，这部分主要是看 rtmp 协议在 FFmpeg 中的调用流程。

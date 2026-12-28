@@ -21,7 +21,7 @@ description: "针对加密 RTMP 直播串流的 Android 逆向全链路笔记：
 
 免费版的梆梆加固可以使用反射大师脱壳，更多详细资料参看 <https://bbs.binmt.cc/>。
 
-安装`VMOS ➕ Android5.1极客版 ➕ Xposed ➕ 反射大师`，这里使用的反射大师是`VMOS`用户分享的版本。
+安装 `VMOS + Android5.1极客版 + Xposed + 反射大师`，这里使用的反射大师是 `VMOS` 用户分享的版本。
 
 反射大师中长按`写出DEX`就能一次性生成数个`DEX`了。
 
@@ -1716,4 +1716,4 @@ Java.perform(function () {
 })
 ```
 
-![](https://github-readme-stats.vercel.app/api/pin/?username=yzctzl&repo=FLVDEC&show_owner=true)
+> 解密仓库：[GitHub · yzctzl/FLVDEC](https://github.com/yzctzl/FLVDEC)

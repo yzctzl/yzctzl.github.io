@@ -7,7 +7,7 @@ featured: true
 description: "记录行业内拥有两百余个套壳分支的 Android Flutter 直播应用 QC 的完整逆向实战历程：从排查 BoringSSL 证书校验走过的弯路说起，逐步拆解 Java 层三段式简易 Dex 壳脱壳、阿里游戏盾插件通信、Frida Hook okio.ByteString 抓取明文载荷与过滤器分析，最终汇总为可复用的自动化脚本。"
 ---
 
-![](https://github-readme-stats.vercel.app/api/pin/?username=yzctzl&repo=QC3&show_owner=true)
+> 相关项目：[GitHub · yzctzl/QC3](https://github.com/yzctzl/QC3)
 
 xdj 之后 QC 是当之无愧的行业领头羊，20 年仅有几十个套壳 App，21 年底就有 150+ 的套壳 app，到目前已经有 200+ 套壳，这些套壳都是使用 QC 的主播资源，然后上自家游戏和 df。
 

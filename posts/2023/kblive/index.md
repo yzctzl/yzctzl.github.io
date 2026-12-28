@@ -186,6 +186,7 @@ struct DartObjectPool
 ```
 
 #### odd pointer
+
 指向 object 的指针都是奇数，这是为了区分对象和数字，数字是偶数，这就代表：如果一个指针是奇数，那它指向的内存是从其指向内存的上一个字节开始的，比如：0xBF965CC1，它指向的其实是 0xBF965CC0 并且这块内存对应的是一个 object；另如：0xBF967750，它指向一个数字。
 
 #### 创建 IDA struct
@@ -224,6 +225,7 @@ int __usercall LiveTool__decryptData@<R0>(DartString1 *str@<^0.4>)
 ![](./r10_problem.png)
 
 ### 效果
+
 执行完如下脚本之后，就完成了原文中的各种静态恢复：
 
 ![](./recent_script.png)

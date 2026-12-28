@@ -7,8 +7,6 @@ featured: true
 description: "对照官方规范系统剖析 FLV 容器的语法语义、File Header、Tag 结构、DTS/CTS 时间戳、NALU 封装以及 HEVC/AV1/Opus 扩展编码，并沿着 FFmpeg Demuxer、Parser、Decoder、Filter 与自定义实现全链路，结合实例 N、F、D、L 等多个 Android 魔改加密样本完成逆向定位与无损解密还原。"
 ---
 
-## FLV：不许动手动脚
-
 本文将着重分析 `FLV` 容器的语法语义，结合我遇到的几个安卓平台的 `FLV` 加密进行分析，同时对这几个样本做解密还原。
 
 **由于许多内容是对学习的记录，所以并非一次编辑而成，可能有些逻辑问题。加上我对音视频多数内容一知半解，可能存在一些错误，欢迎大佬指出，感谢！**
@@ -118,6 +116,7 @@ description: "对照官方规范系统剖析 FLV 容器的语法语义、File He
 可如今 `FLV` 本身支持的编码已经逐渐无法满足需求了，为了延续其生命周期，需要扩展标准来添加对新一代视频编码的支持。
 
 ### HEVC
+
 `FLV` 对新的 `h.265/hevc` 没有支持，新的编码标准压缩率更高，更加节省带宽，支持的分辨率也更高，已经逐渐成为主流，而我们要做的扩展主要是添加 `video codec id` 然后替换为对应编码的 `VIDEOPACKET`。
 
 目前对 `HEVC` 常用的 `video codec id` 是 `12`，扩展标准如下：
@@ -169,6 +168,7 @@ description: "对照官方规范系统剖析 FLV 容器的语法语义、File He
 `flv_read_packet()`：负责读取读取和解析 `Tag header`、`Video Tag header`、`Audio Tag header`，并对 `H.264、AAC` 等做一些特殊处理；如果某魔改 FFmpeg 可以处理非标准 `FLV` 容器，那首先怀疑是否对该函数动了手脚。
 
 ### 实例 N
+
 这是某收费直播系统的安卓平台，该系统的播放器基于 FFmpeg，用 C++ 开发，不开源，无混淆。抓个源下载一会，得到视频样本，试播放灰屏无声音，拖入 `010 Editor` 分析发现头都是完整的，符合标准未加密，推测更深层的 `payload(RBSP)` 加密了：
 
 ![N sample](./2.1.02.png)

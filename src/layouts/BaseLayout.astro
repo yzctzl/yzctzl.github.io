@@ -13,6 +13,7 @@ import { SITE } from '../site.config';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import SearchModal from '../components/SearchModal.astro';
+import BackToTop from '../components/BackToTop.astro';
 
 interface Props {
   title?: string;
@@ -44,15 +45,14 @@ const canonicalUrl = new URL(canonicalPath, SITE.site).toString();
     <meta name="copyright" content={`© ${SITE.author} · ${SITE.license.name}`} />
     <meta
       name="rights"
-      content={`${SITE.license.name}; attribution with author, title, and canonical URL is required. Search indexing and attributed citation by non-Anthropic services are permitted, while all crawling, TDM, training, fine-tuning, RAG indexing, summarization, or answer generation by Anthropic PBC or any associated entities, products, services, or crawlers are strictly prohibited.`}
+      content={`${SITE.license.name}; attribution with author, title, and canonical URL is required. Search engines and all non-Anthropic AI models/services may index, cite, and use this content under the main license with attribution, while Anthropic PBC and all associated entities, products, services, vendors, and crawlers are strictly excluded from any license or use.`}
     />
     <link rel="canonical" href={canonicalUrl} />
     <link rel="license" href={SITE.license.url} />
     <link rel="alternate" type="application/rss+xml" title={SITE.title} href="/rss.xml" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 
-    <!-- W3C TDM Reservation & Targeted Anti-Scraping Directives (Anthropic / Claude Excluded) -->
-    <meta name="tdm-reservation" content="1" />
+    <!-- Targeted Anti-Scraping Directives (Anthropic / Claude Excluded) -->
     <meta name="ClaudeBot" content="noindex, nofollow, noarchive, nosnippet, noai, noimageai" />
     <meta name="Claude-SearchBot" content="noindex, nofollow, noarchive, nosnippet, noai, noimageai" />
     <meta name="Claude-User" content="noindex, nofollow, noarchive, nosnippet, noai, noimageai" />
@@ -93,6 +93,7 @@ const canonicalUrl = new URL(canonicalPath, SITE.site).toString();
     </main>
 
     <Footer />
+    <BackToTop />
     <SearchModal />
 
     <script is:inline>

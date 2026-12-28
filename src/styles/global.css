@@ -911,19 +911,24 @@ button {
   color: var(--text);
 }
 
-/* Typst PDF Bar */
+/* Typst Download Bar (Placed at end of article right before LicenseNotice) */
 .typst-bar {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  margin-top: 18px;
+  margin-top: 24px;
   padding: 10px 14px;
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);
+  font-family: var(--font-sans);
   font-size: 0.8125rem;
+}
+
+.typst-bar + .license-notice {
+  margin-top: 12px;
 }
 
 .typst-bar-info {
@@ -1254,8 +1259,11 @@ button {
 .prose pre {
   margin: 0;
   padding: 12px 0;
-  overflow-x: auto;
+  max-height: calc(32 * 1.62em + 24px);
+  overflow: auto;
   -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-strong) transparent;
   background-color: var(--surface) !important;
   font-family: var(--font-mono);
   font-variant-ligatures: contextual;
@@ -1263,6 +1271,28 @@ button {
   font-size: 0.85rem;
   line-height: 1.62;
   tab-size: 4;
+}
+
+.code-block pre.astro-code::-webkit-scrollbar,
+.prose pre::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.code-block pre.astro-code::-webkit-scrollbar-track,
+.prose pre::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.code-block pre.astro-code::-webkit-scrollbar-thumb,
+.prose pre::-webkit-scrollbar-thumb {
+  background: var(--border-strong);
+  border-radius: 999px;
+}
+
+.code-block pre.astro-code::-webkit-scrollbar-thumb:hover,
+.prose pre::-webkit-scrollbar-thumb:hover {
+  background: var(--text-muted);
 }
 
 .code-block[data-lang='text'] pre.astro-code,
@@ -1433,6 +1463,10 @@ button {
 
 .typst-content pre {
   padding: 14px 16px;
+  max-height: calc(32 * 1.62em + 28px);
+  overflow: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-strong) transparent;
   border: 1px solid var(--border);
   border-radius: var(--radius-md);
   background: var(--surface) !important;
@@ -1563,21 +1597,19 @@ button {
 
 .license-watermark {
   position: absolute;
-  top: -18px;
-  right: 14px;
-  font-family: var(--font-display);
-  font-size: 8.5rem;
-  font-weight: 400;
-  line-height: 1;
+  top: 20px;
+  right: 26px;
+  width: 104px;
+  height: 104px;
   color: var(--text);
-  opacity: 0.055;
+  opacity: 0.065;
   pointer-events: none;
   user-select: none;
   z-index: 0;
 }
 
 [data-theme='dark'] .license-watermark {
-  opacity: 0.07;
+  opacity: 0.085;
 }
 
 .license-summary {
@@ -1631,9 +1663,15 @@ button {
 
 .license-body {
   position: relative;
+  overflow: hidden;
   z-index: 1;
   padding: 14px 18px 16px;
   border-top: 1px solid var(--border);
+}
+
+.license-body > :not(.license-watermark) {
+  position: relative;
+  z-index: 1;
 }
 
 .license-meta {
@@ -2103,6 +2141,19 @@ button {
   cursor: text;
 }
 
+/* Soft translucent selection on SVG text so fill stays legible instead of black-on-black */
+.lightbox-svg-card ::selection,
+.mermaid-block ::selection {
+  background: rgba(17, 17, 17, 0.16);
+  color: inherit;
+}
+
+[data-theme='dark'] .lightbox-svg-card ::selection,
+[data-theme='dark'] .mermaid-block ::selection {
+  background: rgba(237, 237, 239, 0.28);
+  color: inherit;
+}
+
 .lightbox-backdrop.is-dragging .lightbox-svg-card,
 .lightbox-backdrop.is-dragging .lightbox-svg-card * {
   user-select: none;
@@ -2159,9 +2210,104 @@ button {
 }
 
 /* ==========================================================================
+   Back-to-Top Floating Button (Circular Progress Ring, Monochrome Editorial)
+   ========================================================================== */
+.back-to-top {
+  position: fixed;
+  right: max(28px, calc((100vw - var(--container-max)) / 2 - 120px));
+  bottom: 96px;
+  z-index: 50;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border-radius: 50%;
+  background: var(--header-bg);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  color: var(--text-secondary);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.06);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(10px) scale(0.94);
+  transition:
+    opacity 0.2s ease,
+    transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+    color 0.15s ease,
+    background-color 0.15s ease,
+    box-shadow 0.15s ease;
+}
+
+[data-theme='dark'] .back-to-top {
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+}
+
+.back-to-top.is-visible {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateY(0) scale(1);
+}
+
+.back-to-top:hover {
+  color: var(--text);
+  background: var(--bg);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.1);
+}
+
+[data-theme='dark'] .back-to-top:hover {
+  background: var(--surface-hover);
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.6);
+}
+
+.back-to-top:active {
+  transform: translateY(1px) scale(0.96);
+}
+
+.back-to-top-ring {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+  pointer-events: none;
+}
+
+.back-to-top-track {
+  fill: none;
+  stroke: var(--border);
+  stroke-width: 1.25;
+}
+
+.back-to-top-progress {
+  fill: none;
+  stroke: var(--text);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  transition: stroke-dashoffset 60ms linear;
+}
+
+.back-to-top-arrow {
+  position: relative;
+  z-index: 1;
+  transition: transform 0.18s ease;
+}
+
+.back-to-top:hover .back-to-top-arrow {
+  transform: translateY(-1.5px);
+}
+
+/* ==========================================================================
    Responsive Adjustments
    ========================================================================== */
 @media (max-width: 640px) {
+  .back-to-top {
+    right: 16px;
+    bottom: 48px;
+    width: 36px;
+    height: 36px;
+  }
   .hero {
     flex-direction: column;
     align-items: flex-start;

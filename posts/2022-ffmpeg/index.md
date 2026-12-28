@@ -6,6 +6,8 @@ tags: ["AV", "FFmpeg", "Encode"]
 aliases: ["/2022/FFmpeg/"]
 ---
 
+使用 FFmpeg 命令行编解码常用的参数。
+
 ## Video
 
 ### HEVC
@@ -50,39 +52,39 @@ ffmpeg -i input.wav -c:a libfdk_aac -profile:a aac_he_v2 -b:a 32k output.m4a
 
 | 选项 | 说明 |
 | --- | --- |
-| q, ESC | 退出 |
-| f, 左键双击 | 全屏 |
-| p, SPC | 暂停 |
-| m | 静音 |
-| 9, 0 | 分别为降低音量和提高音量 |
-| /, * | 分别为降低音量和提高音量 |
-| a, v, t, c | 分别为循环切换 音频、视频、字幕、节目 |
-| w | 循环切换过滤器或者显示模式 |
-| s | 暂停在下一帧即逐帧播放 |
-| left/right | 向后/向前移动 10s |
-| down/up | 向后/向前移动 1s |
-| page down/page up | 播放下/上 一节(chapter) |
+| `q`, `ESC` | 退出 |
+| `f`, 左键双击 | 全屏 |
+| `p`, `SPC` | 暂停 |
+| `m` | 静音 |
+| `9`, `0` | 分别为降低音量和提高音量 |
+| `/`, `*` | 分别为降低音量和提高音量 |
+| `a`, `v`, `t`, `c` | 分别为循环切换音频、视频、字幕、节目 |
+| `w` | 循环切换过滤器或者显示模式 |
+| `s` | 暂停在下一帧即逐帧播放 |
+| `left` / `right` | 向后/向前移动 10s |
+| `down` / `up` | 向后/向前移动 1s |
+| `page down` / `page up` | 播放下/上一节（chapter） |
 | 右键单击 | 将宽度视为 100%，从鼠标横坐标位置开始播放 |
 
 ### RAW
 
-播放 YUV 数据
+播放 YUV 数据：
 
-```text
+```bash
 ffplay -pixel_format yuv420p -video_size 320x240 -framerate 5 yuv420p_320x240.yuv
 ```
 
-播放 RGB 数据
+播放 RGB 数据：
 
 ```bash
 ffplay -pixel_format rgb24 -video_size 320x240 -i rgb24_320x240.rgb
 ffplay -pixel_format rgb24 -video_size 320x240 -framerate 5 -i rgb24_320x240.rgb
 ```
 
-播放 PCM 数据
+播放 PCM 数据：
 
-```text
+```bash
 ffplay -ar 48000 -ac 2 -f f32le 48000_2_f32le.pcm
-　　-ar set audio sampling rate (in Hz) (from 0 to INT_MAX) (default 0)
-　　-ac set number of audio channels (from 0 to INT_MAX) (default 0)
+# -ar set audio sampling rate (in Hz) (from 0 to INT_MAX) (default 0)
+# -ac set number of audio channels (from 0 to INT_MAX) (default 0)
 ```

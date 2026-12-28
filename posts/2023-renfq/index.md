@@ -25,7 +25,6 @@ Wireshark 抓个 rtmp 链接，或者用 Web 端 IDM 会自动抓到 http-flv �
 ### 导出表中的加密
 
 根据上次经验，首先尝试 frida-trace 导出表中的各种加密，打开一个直播然后执行：
-
 ```bash
 frida-trace -UF -a "libfqffmpeg.so!*decry*"
 frida-trace -UF -a "libfqffmpeg.so!*EVP*"
@@ -35,7 +34,6 @@ frida-trace -UF -a "libfqffmpeg.so!*DES*"
 frida-trace -UF -a "libfqffmpeg.so!*hmac*"
 frida-trace -UF -a "libfqffmpeg.so!*RSA*"
 ```
-
 毫无结果。
 
 ### 还在 Demuxer 中吗？
@@ -106,8 +104,8 @@ function hookfqff() {
 Java.perform(function () {
   hookfqff();
 });
-```
 
+```
 对照源码，经过细致的静态分析，发现确实不存在魔改。基于此，其解密过程并不在解复用过程中。
 
 那接下来，怀疑的目标有两个，分别是 `avformat_open_input` 和 `read_thread` 中 `avformat_open_input` 到 `av_read_frame` 之间的部分；因第二部分在 ffplayer 中，先来看第一部分，其在 ffmpeg 中，分析起来更方便，这部分主要是看 rtmp 协议在 FFmpeg 中的调用流程。
@@ -147,6 +145,6 @@ elif self.TAGheader.tagtype == 9:
     self.reset_timestamp(self.VideoTAGheader.frametype == 1)
 ```
 
-### rtmpdump
-
-rtmpdump 下载 rtmp 时由于某些不可知原因，会自动在 FLV header 之后添加一个可删除的 Metadata，这将导致 split 失败，可以避免使用 rtmpdump 或者去除代码中的 split 逻辑。
+> **注意**
+>
+> IDM 下载 rtmp 时由于某些不可知原因，会自动在 FLV header 之后添加一个可删除的 Metadata，这将导致 split 失败，可以避免使用 IDM 或者去除代码中的 split 逻辑。

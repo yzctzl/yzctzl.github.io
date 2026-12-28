@@ -6,6 +6,8 @@ tags: ["AV", "FFmpeg", "Live", "FLV"]
 aliases: ["/2022/ReFLV/"]
 ---
 
+## FLV：不许动手动脚
+
 本文将着重分析 `FLV` 容器的语法语义，结合我遇到的几个安卓平台的 `FLV` 加密进行分析，同时对这几个样本做解密还原。
 
 **由于许多内容是对学习的记录，所以并非一次编辑而成，可能有些逻辑问题。加上我对音视频多数内容一知半解，可能存在一些错误，欢迎大佬指出，感谢！**
@@ -14,15 +16,15 @@ aliases: ["/2022/ReFLV/"]
 
 尽管绝大多数情况下加密方案都不会修改 `FLV` 容器，但了解容器的语法语义能帮助我们定位加密位置，所以这是后面的基础。
 
-`FLV` 容器标准可以在 `spec`<sup>[01](https://download.macromedia.com/f4v/video_file_format_spec_v10_1.pdf)</sup> 的 `Annex.E` 中找到，若已经熟悉 `FLV` 容器可以跳过这部分。
+`FLV` 容器标准可以在 `spec`[^01] 的 `Annex.E` 中找到，若已经熟悉 `FLV` 容器可以跳过这部分。
 
-与其他容器相比，`FLV` 中视频的特点是以一个完整的帧为单位的，无论这个帧是何类型或者是否包含多个 `NALu/slice`，一个基本单位是对一个帧的封装，当然仅有帧是无法解码的，编码参数（`SPS`<sup>[07](https://mp.weixin.qq.com/s/knlIStZqa7EJSdDczqE63w)</sup>、`PPS`<sup>[08](https://mp.weixin.qq.com/s/0tUWQX8uodizv-LdQLhXlA)</sup> 等）也要有，它们都在第一个帧之前；而音频可能是一到几个帧为一个单位。`FLV` 中的这个基本单位被称为 `Tag`。
+与其他容器相比，`FLV` 中视频的特点是以一个完整的帧为单位的，无论这个帧是何类型或者是否包含多个 `NALu/slice`，一个基本单位是对一个帧的封装，当然仅有帧是无法解码的，编码参数（`SPS`[^07]、`PPS`[^08] 等）也要有，它们都在第一个帧之前；而音频可能是一到几个帧为一个单位。`FLV` 中的这个基本单位被称为 `Tag`。
 
-### 容器标准
+## 容器标准
 
-本节我们看一下标准中 `FLV` 容器的语法，其中大部分都能用 `ReFLV`<sup>[13](https://github.com/yzctzl/ReFLV)</sup> 解析。
+本节我们看一下标准中 `FLV` 容器的语法，其中大部分都能用 `ReFLV`[^13] 解析。
 
-#### FLV header
+### FLV header
 
 `FLV` 文件的前 `9` 个字节是文件头，其中有两个标志位分别表示是否包含音频和视频：
 
@@ -30,7 +32,7 @@ aliases: ["/2022/ReFLV/"]
 
 对这部分使用 `parse_flv_header` 来解析，对应的数据类是 `TAGheader`；如果无法解析一般考虑是否存在其他问题，比如是否缺失文件头或者是否已被完整加密，因为单独加密文件头意义不大。
 
-#### FLV body
+### FLV body
 
 文件头之后的就是一个接一个的 `Tag + TagSize` 直到 `EOF`：
 
@@ -42,9 +44,9 @@ aliases: ["/2022/ReFLV/"]
 
 在 `ReFLV` 中有个 `splite_out()` 函数可以将多段视频分成多个 `FLV` 文件，分隔规则为：视频使用 `onMetadata` 音频使用 `AAC header`，遇到这两种类型就写入下一个 `FLV` 中。
 
-接下来的 `Tag` 里面封装的是初始化信息 `SPS`<sup>[07](https://mp.weixin.qq.com/s/knlIStZqa7EJSdDczqE63w)</sup>、`PPS`<sup>[08](https://mp.weixin.qq.com/s/0tUWQX8uodizv-LdQLhXlA)</sup> 等，这些参数优先级最高也是最重要的，一旦丢失将无法解码，因为它提供解码器所必须的解码信息。
+接下来的 `Tag` 里面封装的是初始化信息 `SPS`[^07]、`PPS`[^08] 等，这些参数优先级最高也是最重要的，一旦丢失将无法解码，因为它提供解码器所必须的解码信息。
 
-#### Tag header
+### Tag header
 
 `Tag` 可以分成两部分，前半部分是 `header：`
 
@@ -82,7 +84,7 @@ aliases: ["/2022/ReFLV/"]
 
 包括音频编码器、几个参数，最后是 `Data` 中音频包的类型，使用 `parse_audio_header` 来解析，解密或者修改完之后使用 `build_audio_header` 重新构建。其后跟上 `AudioPacket`。
 
-#### NALU
+### NALU
 
 `NALU` 是网络抽象层单元缩写，顾名思义，这是为了适应网络传输和数据存储而做的码流分割，`H.264/H.265` 中都有它，`FLV` 使用的 `NALu` 码流语法在 `ISO/IEC 14496-15` 中，语法为：`单元长度（4B） + NALU header（AVC：1B，HEVC：2B） + payload(RBSP)`，其实就是把常见的`附录 B` 格式中 `StartCode（可以为 0x000001/0x00000001）` 替换成了 `单元长度（4B）`，其中：负载是喂给 `decoder` 解码的，`AVC NALU header` 语义如下：
 
@@ -100,43 +102,42 @@ aliases: ["/2022/ReFLV/"]
 
 一共 `2B`，其中 `nal_unit_type(6bits)` 用来标识NAL单元类型，包括`参数集（VPS，PPS，SPS，SEI）`以及 `slice` 数据如 `IDR/I/B/P` 等。
 
-#### 小结
+### 小结
 
-上面这些都在标准内，截取了部分常遇到的，详细了解可以阅读标准。了解语法语义之后可以用 `flvAnalyser`<sup>[06](https://github.com/zymill/flvAnalyser)</sup> 或 010 Editor + `FLV.bt`<sup>[10](https://www.sweetscape.com/010editor/repository/templates/file_info.php?file=FLV.bt)</sup> 辅助分析，比如：某 FLV 音频正常却花屏，而上述这些分析后一切正常，那可以确定 VideoPacket 一定动手脚了。
+上面这些都在标准内，截取了部分常遇到的，详细了解可以阅读标准。了解语法语义之后可以用 `flvAnalyser`[^06] 或 010 Editor + `FLV.bt`[^10] 辅助分析，比如：某 FLV 音频正常却花屏，而上述这些分析后一切正常，那可以确定 VideoPacket 一定动手脚了。
 
-#### Annex.F
+### Annex.F
 
-标准附录 F 中可以看到 FLV 的加密方案，在 `Adobe Primetime SDK`<sup>[09](https://experienceleague.adobe.com/docs/primetime/drm/home.html?lang=zh-Hans)</sup> 中的 `DRM` 部分也可以找到对应的接口。它的 `key` 需要 `Adobe` 自家的 `DRM` —— `Adobe Access` 来分发，由于我比较菜，这种我还从未遇到过，所以就先略过该部分了。
+标准附录 F 中可以看到 FLV 的加密方案，在 `Adobe Primetime SDK`[^09] 中的 `DRM` 部分也可以找到对应的接口。它的 `key` 需要 `Adobe` 自家的 `DRM` —— `Adobe Access` 来分发，由于我比较菜，这种我还从未遇到过，所以就先略过该部分了。
 
-### 扩展编码
+## 扩展编码
 
 `FLV` 自 Adobe 在 2003 年发布以来，历经 20 年的发展，已经进入耄耋之年。虽与主流的 `mp4/mkv` 容器比起来，`FLV` 并不能算古老，但它却实实在在地是一种老气横秋的容器，主因是 Adobe 不愿继续维护该标准了。但 FLV 简单轻量，而且它的头是完备无依赖的，又有良好的 Web 服务器支持，延迟更是可以做到 100ms，使其在直播场景中仍然常见。
 
 可如今 `FLV` 本身支持的编码已经逐渐无法满足需求了，为了延续其生命周期，需要扩展标准来添加对新一代视频编码的支持。
 
-#### HEVC
-
+### HEVC
 `FLV` 对新的 `h.265/hevc` 没有支持，新的编码标准压缩率更高，更加节省带宽，支持的分辨率也更高，已经逐渐成为主流，而我们要做的扩展主要是添加 `video codec id` 然后替换为对应编码的 `VIDEOPACKET`。
 
 目前对 `HEVC` 常用的 `video codec id` 是 `12`，扩展标准如下：
 
 ![hevc+flv](./1.2.01.png)
 
-该扩展由金山云提出 `ksvc`<sup>[02](https://github.com/ksvc/FFmpeg/wiki)</sup>，并做了 `FFmpeg` 的 patch，这是最常见的扩展。
+该扩展由金山云提出 `ksvc`[^02]，并做了 `FFmpeg` 的 patch，这是最常见的扩展。
 
-#### AV1/Opus
+### AV1/Opus
 
-类似 `HEVC`，`AV1` 的扩展 `video codec id` 是 `13`，`AV1` 是 `AOM` 联盟开发的一种视频编码，该联盟由谷歌等大型公司主导，对标下一代视频编码 `h.266/VVC`，其编码复杂度相对较高，不过开源无专利费，很多云厂商都实现了该扩展，具体扩展可参考 `AV1patch`<sup>[03](https://github.com/tencentyun/AV1)</sup>。
+类似 `HEVC`，`AV1` 的扩展 `video codec id` 是 `13`，`AV1` 是 `AOM` 联盟开发的一种视频编码，该联盟由谷歌等大型公司主导，对标下一代视频编码 `h.266/VVC`，其编码复杂度相对较高，不过开源无专利费，很多云厂商都实现了该扩展，具体扩展可参考 `AV1patch`[^03]。
 
 `Opus` 扩展的 `audio codec id` 为 `9` 或 `13`；`Opus` 在人声上有不俗的表现，但通用场景中，其在低码率下和 `HE-AAC` 相比优势并不明显，中高码率的表现又不及标准的 `AAC-LC`，虽然开源免费但处境尴尬，因此该扩展用的相对较少。
 
-#### 工具
+### 工具
 
-`HEVC/AV1` 的扩展在 `flvAnalyser`<sup>[06](https://github.com/zymill/flvAnalyser)</sup> 中有不错的支持，不过它遇到加密无法解析时会崩溃。相对而言 `010 Editor` 可以 Debug 模板，更容易定位问题，我对官方仓库的 `FLV` 模板添加了 `HEVC/AV1/Opus` 的支持，该模板也放在了 `ReFLV`<sup>[13](https://github.com/yzctzl/ReFLV)</sup> 仓库中。
+`HEVC/AV1` 的扩展在 `flvAnalyser`[^06] 中有不错的支持，不过它遇到加密无法解析时会崩溃。相对而言 `010 Editor` 可以 Debug 模板，更容易定位问题，我对官方仓库的 `FLV` 模板添加了 `HEVC/AV1/Opus` 的支持，该模板也放在了 `ReFLV`[^13] 仓库中。
 
-针对 HEVC 扩展，我 patch 了最新的 `FFmpeg v5.1` 版，又用 `GitHub Action` 编译了 `Windows/Linux/MacOS` 三个平台上的成品 `minibuild`<sup>[04](https://github.com/yzctzl/ffmpeg-minibuild/releases/tag/v5.1.1-beta.1)</sup>，可以直接下载使用。此外应用 `AV1patch`<sup>[03](https://github.com/tencentyun/AV1)</sup> 来支持 `HEVC/AV1/Opus` 三种扩展，但 AV1 需要 dav1d 库，需要自己在所需平台编译。
+针对 HEVC 扩展，我 patch 了最新的 `FFmpeg v5.1` 版，又用 `GitHub Action` 编译了 `Windows/Linux/MacOS` 三个平台上的成品 `minibuild`[^04]，可以直接下载使用。此外应用 `AV1patch`[^03] 来支持 `HEVC/AV1/Opus` 三种扩展，但 AV1 需要 dav1d 库，需要自己在所需平台编译。
 
-`ffplay` 毕竟过于简陋，有没有其他现成的播放器支持 `HEVC` 扩展呢，我尝试了很多款，发现 `Aplayer`<sup>[05](http://aplayer.open.xunlei.com/)</sup> 对 `FLV + HEVC` 有较好的支持，这款 `SDK` 对 `FLV` 容错性比主流播放器做的好很多，推荐选择一款基于该 `SDK` 的播放器。
+`ffplay` 毕竟过于简陋，有没有其他现成的播放器支持 `HEVC` 扩展呢，我尝试了很多款，发现 `Aplayer`[^05] 对 `FLV + HEVC` 有较好的支持，这款 `SDK` 对 `FLV` 容错性比主流播放器做的好很多，推荐选择一款基于该 `SDK` 的播放器。
 
 ## FFmpeg
 
@@ -144,9 +145,9 @@ aliases: ["/2022/ReFLV/"]
 
 在对 `FLV` 的加解密中最常见的也是使用动过手脚的 `FFmpeg` 或者基于 `FFmpeg` 开发的工具。
 
-下面关于 `FFmpeg` 的介绍具体可以参考 `雷神`<sup>[11](https://blog.csdn.net/leixiaohua1020)</sup> 的博客中 `FFmpeg 专栏`，雷神千古，向雷神致敬！
+下面关于 `FFmpeg` 的介绍具体可以参考 `雷神`[^11] 的博客中 `FFmpeg 专栏`，雷神千古，向雷神致敬！
 
-### Demuxer
+## Demuxer
 
 要魔改 FFmpeg 实现加密和解密音视频帧，最直接的方法是：写入时加密，读取时解密。
 
@@ -166,13 +167,12 @@ aliases: ["/2022/ReFLV/"]
 
 `flv_read_packet()`：负责读取读取和解析 `Tag header`、`Video Tag header`、`Audio Tag header`，并对 `H.264、AAC` 等做一些特殊处理；如果某魔改 FFmpeg 可以处理非标准 `FLV` 容器，那首先怀疑是否对该函数动了手脚。
 
-#### 实例 N
-
+### 实例 N
 这是某收费直播系统的安卓平台，该系统的播放器基于 FFmpeg，用 C++ 开发，不开源，无混淆。抓个源下载一会，得到视频样本，试播放灰屏无声音，拖入 `010 Editor` 分析发现头都是完整的，符合标准未加密，推测更深层的 `payload(RBSP)` 加密了：
 
 ![N sample](./2.1.02.png)
 
-接下来用 `IDA` 打开 `N.so`，因为 FFmpeg 各版本差异很大，要首先判断 FFmpeg 版本号，搜字符串 `version` 找到版本号为 `4.1.4`，从 `videolan`<sup>[12](https://www.videohelp.com/software/ffmpeg/old-versions)</sup> 下载该版本源码后用 Source Insight 打开，方便对照查看。
+接下来用 `IDA` 打开 `N.so`，因为 FFmpeg 各版本差异很大，要首先判断 FFmpeg 版本号，搜字符串 `version` 找到版本号为 `4.1.4`，从 `videolan`[^12] 下载该版本源码后用 Source Insight 打开，方便对照查看。
 
 然后注意到导出表如下图：
 
@@ -200,9 +200,9 @@ aliases: ["/2022/ReFLV/"]
 
 还有个问题 sm4 解密用的 key 在哪，这部分在 Java 层，略过。
 
-通过继承可以方便的实现解密，代码：`ReN`<sup>[14](https://github.com/yzctzl/ReFLV/blob/master/ReFLV/ReN.py)</sup>
+通过继承可以方便的实现解密，代码：`ReN`[^14]
 
-### Parser
+## Parser
 
 首先有两个名字需要区分一下：demuxer 和 parser，前者是解复用器，后者被称为解析器。解复用器的作用是从容器中把音视频流和字幕流分离出来，然后分别处理，解析器在 FFmpeg 中更多的指对 AVC/HEVC/AAC 等编码参数集的解析。
 
@@ -220,7 +220,7 @@ aliases: ["/2022/ReFLV/"]
 
 出了参数集加密，在这里已经读完了一个完整的帧，这里加密某一类 NALU 或者 NALU 的某一部分都非常方便。这样的加密往往都放在 `parse_nal_units` 中。
 
-#### 还原
+### 还原
 
 在搞实例 F 之前，先来考虑一个问题：如何还原 FFmpeg 中的结构体？实例 N 中可以看到结构体对分析至关重要，而 FFmpeg 中结构体非常复杂且分散，那如何才能更方便的还原结构体呢？
 
@@ -244,7 +244,7 @@ aliases: ["/2022/ReFLV/"]
 
 为了后续方便，我制作了 ijkplayer v0.8.8 armv7a 的符号库：ijk.til，因为 F 中已经确定魔改自 armv7a 所以可以直接导入，如果不是基于 ijkplayer 或者 armv7a 可能会导致 long 尺寸、对齐方式、结构体不同，需要 Tilib 指定编译器信息或者重新编译制作类型库。
 
-#### 实例 F
+### 实例 F
 
 这是个很喜欢动手动脚而且都改的乱七八糟的 App，播放器是基于 `ijkplayer.so` 魔改的 `F.so`，推流服务也是各种魔改，所以算是个孤例吧；该魔改 `F.so` 也实现了 FLV 的 `HEVC` 扩展，而且解密和 H264 类似，下面以 HEVC 解密为例。
 
@@ -282,13 +282,13 @@ IDA 中拖入该 so，搜索字符串 ijk 确定版本号，下载 Bilibili 维�
 
 由上总结该加密的 NALU 语法为：`[reserved_data][sign_hevc(8B)][enc_header(0x13B)][unenc_data][enc_data]`。
 
-这样 `NALU` 的解密就可以写出来了，AVC 和 HEVC 类似，不赘述了，感兴趣直接看代码吧 `ReF`<sup>[15](https://github.com/yzctzl/ReFLV/blob/master/ReFLV/ReF.py)</sup>。
+这样 `NALU` 的解密就可以写出来了，AVC 和 HEVC 类似，不赘述了，感兴趣直接看代码吧 `ReF`[^15]。
 
-### Decoder
+## Decoder
 
 TODO: 需要样本
 
-### Filter
+## Filter
 
 为了描述方便，这里的滤镜含义包括 FFmpeg 提供的和自定义的所有直接对 `AVFrame(可用来存放 YUV)` 的操作。
 
@@ -298,11 +298,11 @@ TODO: 需要样本
 
 我看过一个平台，但很可惜目前其已停止运行，`so` 也找不到了，它可能采用了这样的方式：大致为：把 `YUV` 分成等宽的 10 个条带，对这其打乱顺序，这部分对解码后 `YUV` 进行操作；编码之后的画面自然也是乱序的，在播放器的实现中，解码拿到 `YUV` 之后将它们的顺序恢复。
 
-#### 实测
+### 实测
 
 虽然没有样本，不过思路有了，根据思路我自己实现了一个，并对其进行了还原，在调用 `avcodec_send_frame()` 之前做打乱顺序的操作，核心部分如下：
 
-```c
+``` c
 // 仅适用于 YUV420p，如果不是，可以加个 format 滤镜转一下
 uint8_t *temp[8] = {};
 uint8_t *tt = NULL;
@@ -336,7 +336,7 @@ for (int j = 2; j >= 0; j--){
 
 使用滤镜的缺点也不小，首先不可能得到源码需要重编码，必然导致客户端画质下降；其次因为分割的原因导致画面失去连贯性，这样编码器在边界处需要更复杂的计算、更多的比特来储存信息，于是编码器效率降低了；最后这种方式更容易辨识，进而还原。我个人认为这并非一种理想的方式。
 
-### Codec
+## Codec
 
 FFmpeg 自带的解码器效率一般，`H264/H265` 最常用的解码器是 `x264/x265`，尽管它们并未完整地实现标准，不过其对编解码过程做了很多优化，效率很好，所以应用最广。
 
@@ -349,15 +349,15 @@ FFmpeg 自带的解码器效率一般，`H264/H265` 最常用的解码器是 `x2
 
 对第一步，有个判断解码之前是否存在魔改的思路：hook 函数 `avcodec_send_packet()` 其中的 `AVPacket` 结构体，输出其 data 属性的数据，然后对比下载的 FLV，如果能找到相同的数据估计没魔改，反之是做了魔改。
 
-### 注
+## 注
 
-本节中介绍 FFmpeg 部分只是帮助理解实例所动的手脚，所介绍的可能只占 FFmpeg 的九牛一毛，如果想了解更多细节，可以阅读雷神<sup>[11](https://blog.csdn.net/leixiaohua1020)</sup> 的博客与《FFmpeg 从入门到精通》一书。
+本节中介绍 FFmpeg 部分只是帮助理解实例所动的手脚，所介绍的可能只占 FFmpeg 的九牛一毛，如果想了解更多细节，可以阅读雷神[^11] 的博客与 《FFmpeg 从入门到精通》 一书。
 
 ## 自定义实现
 
 上一节分析了 FFmpeg 中的各个环节中容易动手脚的地方，可 FFmpeg 毕竟只占半壁江山，也会遇到不用 FFmpeg 的大佬去手撸 IO 交互、流媒体协议或者解析器的情况。比如下面这个例子。
 
-### 实例 D
+## 实例 D
 
 这是某公司开发的音视频直播 SDK，宣称全自研、跨平台、延迟极低。解码部分可用硬件解码器，其他部分全自研。我这个是安卓平台的 App，核心库为 `D.so`，其中包含两套接口，以较新的 `V2` 接口为例。
 
@@ -415,9 +415,9 @@ hook 一下 `V2` 接口中的 `setUrl` 抓个源，然后下个样本，用 010 
 
 至此，流程就搞清楚了，key 和 iv 是固定的很简单，就不赘述了。
 
-实现细节见：`ReD`<sup>[16](https://github.com/yzctzl/ReFLV/blob/master/ReFLV/ReD.py)</sup>
+实现细节见：`ReD`[^16]
 
-#### 小结
+### 小结
 
 不像 FFmpeg 可以对照源码，确定函数作用的码流范围是件头疼的事情，可以考虑以下方式：
 
@@ -425,7 +425,7 @@ hook 一下 `V2` 接口中的 `setUrl` 抓个源，然后下个样本，用 010 
 2. 找具有标志性的数值比如：TagType 和 CodecID 等，然后细心追踪查看内部调用的偏移
 3. 本例用到了一串固定字符用来标示 header，可据此确定偏移
 
-### 实例 L
+## 实例 L
 
 这是某云厂商的短视频配套 SDK，包括协议和音视频全自研，跨平台，支持 FLV 加密。但有趣的是其并未为其云上客户提供该接口，而是自家产品用上了。
 
@@ -444,3 +444,35 @@ TODO：分析 + 流程图 + 代码
 有时候感觉自己集中精力搞明白一件事情之后下次总想着捡现成的，结果很久之后发现其实从来都没搞明白过。音视频不必说自然是博大精深，常学常新，而逆向总给我一种好像搞明白一件事情的幻觉，可很多时候自己基础并不扎实，那就只是空中楼阁。
 
 期间遇到了非常多问题，感谢网络各路音视频开发大佬，也感谢给我提供样本的哥们。
+
+[^01]: https://download.macromedia.com/f4v/video_file_format_spec_v10_1.pdf
+
+[^02]: https://github.com/ksvc/FFmpeg/wiki
+
+[^03]: https://github.com/tencentyun/AV1
+
+[^04]: https://github.com/yzctzl/ffmpeg-minibuild/releases/tag/v5.1.1-beta.1
+
+[^05]: http://aplayer.open.xunlei.com/
+
+[^06]: https://github.com/zymill/flvAnalyser
+
+[^07]: https://mp.weixin.qq.com/s/knlIStZqa7EJSdDczqE63w
+
+[^08]: https://mp.weixin.qq.com/s/0tUWQX8uodizv-LdQLhXlA
+
+[^09]: https://experienceleague.adobe.com/docs/primetime/drm/home.html?lang=zh-Hans
+
+[^10]: https://www.sweetscape.com/010editor/repository/templates/file_info.php?file=FLV.bt
+
+[^11]: https://blog.csdn.net/leixiaohua1020
+
+[^12]: https://www.videohelp.com/software/ffmpeg/old-versions
+
+[^13]: https://github.com/yzctzl/ReFLV
+
+[^14]: https://github.com/yzctzl/ReFLV/blob/master/ReFLV/ReN.py
+
+[^15]: https://github.com/yzctzl/ReFLV/blob/master/ReFLV/ReF.py
+
+[^16]: https://github.com/yzctzl/ReFLV/blob/master/ReFLV/ReD.py

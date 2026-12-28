@@ -856,9 +856,7 @@ class Appdec:
 
 ### IjkMediaPlayer
 
-从两天前着手的时候就对这部分充满兴趣，最开始我以为可能只是修改了一下`.flv`的参数，导致视频解析出了问题，
-
-没想到结果出乎意料啊！竟然用到了`NDK`需要反编译`.so`文件。暂时还不能掌握这门技术，慢慢搞吧。
+从两天前着手的时候就对这部分充满兴趣，最开始我以为可能只是修改了一下 `.flv` 的参数，导致视频解析出了问题，没想到结果出乎意料啊！竟然用到了 `NDK` 需要反编译 `.so` 文件。暂时还不能掌握这门技术，慢慢搞吧。
 
 下面先说一下，定位代码位置的过程吧。
 
@@ -1525,9 +1523,7 @@ dst.close()
 
 ### 解密工具
 
-想使用 rtmpdump
-
-在下载时顺便解密，但因为读取网络流后直接写入文件以及和需要解密的块不一样大，需要改动的地方太多，所以放弃了。
+想使用 rtmpdump 在下载时顺便解密，但因为读取网络流后直接写入文件以及和需要解密的块不一样大，需要改动的地方太多，所以放弃了。
 
 如果想要打包，首先要修改下源文件，以支持输入参数，修改结果：
 
@@ -1661,27 +1657,7 @@ python3-config 获取参数：[参考](https://stackoverflow.com/questions/27672
 
 #### 构造 Stand-Alone
 
-To allow you executable file to run with python you will first need to
-
-download an embedded zip file from the python website. If you are
-
-running a “hello world” example, only the `python.zip` folder,
-
-`python._pth`, and `python.dll` files are required in the folder with
-
-the executable file. However, to produce tools that have more practical
-
-benefits other libraries need to be included. In that case, a Lib folder
-
-should be created in the embedded zip folder and the appropriate
-
-libraries from the installed python in the `\Lib\site-packages` folder
-
-should be copied – in this example, the numpy, pyqt5, and pyqtgraph
-
-libraries were copied. The `/Lib` folder path should also be added to
-
-the `python._pth` file.
+To allow you executable file to run with python you will first need to download an embedded zip file from the python website. If you are running a “hello world” example, only the `python.zip` folder, `python._pth`, and `python.dll` files are required in the folder with the executable file. However, to produce tools that have more practical benefits other libraries need to be included. In that case, a Lib folder should be created in the embedded zip folder and the appropriate libraries from the installed python in the `\Lib\site-packages` folder should be copied – in this example, the numpy, pyqt5, and pyqtgraph libraries were copied. The `/Lib` folder path should also be added to the `python._pth` file.
 
 参考：<https://cnocanalysis.com/2020/07/04/compiling-cython-c-code-with-msvc-compiler-to-create-a-stand-alone-executable>
 

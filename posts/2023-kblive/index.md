@@ -16,15 +16,13 @@ Flutter 是 Google 发布的一个跨平台的框架，其基于 Dart 语言，�
 
 ### Dart VM
 
-目前来看，下面这篇应该是最权威的介绍 Dart VM 的文章：
-
-<https://mrale.ph/dartvm/>
+目前来看，下面这篇应该是最权威的介绍 Dart VM 的文章：<https://mrale.ph/dartvm/>
 
 ### Register
 
 关于寄存器定义源码在：[ARM32](https://github.com/dart-lang/sdk/blob/main/runtime/vm/constants_arm.h), [AARCH64](https://github.com/dart-lang/sdk/blob/main/runtime/vm/constants_arm64.h) 中，其中 Arm 指令集变化并不大，但 aarch64 变化较大。
 
-```text
+```
 # ARM32
 r0  -  r1 |     | Returns
 r0  -  r9 |     | General purpose
@@ -87,6 +85,8 @@ Flutter 快照中存在符号信息，但无法被 IDA 正确识别，若要提�
 
 #### reFlutter
 
+<https://github.com/Impact-I/reFlutter>
+
 使用 reFlutter 需要重新打包 apk，也可以使用 [flutter 逆向助手](https://bbs.kanxue.com/thread-275287.htm) 基于 reFlutter 但不需要重新打包即可 dump。
 
 #### Obfuscation
@@ -134,7 +134,7 @@ Flutter 中所有类都是通过 Object Pool `(R5/X27)` 来间接访问的，这
 
 #### object 结构
 
-```cpp
+```c++
 struct DartObjectTag  // 4B
 {
     char is_canonical_and_gc;  // 1B 表示引用数量？
@@ -185,7 +185,6 @@ struct DartObjectPool
 ```
 
 #### odd pointer
-
 指向 object 的指针都是奇数，这是为了区分对象和数字，数字是偶数，这就代表：如果一个指针是奇数，那它指向的内存是从其指向内存的上一个字节开始的，比如：0xBF965CC1，它指向的其实是 0xBF965CC0 并且这块内存对应的是一个 object；另如：0xBF967750，它指向一个数字。
 
 #### 创建 IDA struct
@@ -210,7 +209,7 @@ arm 指令集无需修改，但 aarch64 指令集需要，方法简单粗暴：�
 
 Flutter 的参数传递全部都是通过 `sp(r13/x15)/fp` 完成的，返回值和通常一样都是 `r0`；也因为都是在栈上传参的，所以 IDA 无法正确识别参数，可以适当修改函数签名，如：
 
-```cpp
+``` c++
 void __usercall LocalPuzzles___handlePublishTapped(void *context@<^16.8>, void *uuid@<^8.8>, void *user@<^0.8>)
 int __usercall LiveTool__decryptData@<R0>(DartString1 *str@<^0.4>)
 ```
@@ -224,17 +223,14 @@ int __usercall LiveTool__decryptData@<R0>(DartString1 *str@<^0.4>)
 ![](./r10_problem.png)
 
 ### 效果
-
 执行完如下脚本之后，就完成了原文中的各种静态恢复：
 
 ![](./recent_script.png)
 
 恢复完的函数名和结构体：
-
 ![](./libapp_recover.png)
 
 恢复完的伪代码，效果不佳，其中黄色的 v5 就是 r10：
-
 ![](./dec_data_psu.png)
 
 ## 抓包
@@ -271,7 +267,7 @@ int __usercall LiveTool__decryptData@<R0>(DartString1 *str@<^0.4>)
 
 因为 r10(thr) 的存在，导致静态分析几乎无法解决任何问题，仅仅能够通过重命名后的函数名来猜测关键位置，hook 判断流程。
 
-```javascript
+```js
 Java.perform(hookdecData)
 
 // 调用该函数极易导致崩溃
@@ -339,6 +335,7 @@ function hookdecData() {
         }
     })
 }
+
 ```
 
 经过不断尝试，初步判断调用流程为：`decryptData -> Encrypter_decrypt -> AES__decrypt`。
@@ -366,13 +363,11 @@ function hookdecData() {
 下面需要详细分析 C47 这个函数：
 
 ![](./ida_04.png)
-
 ![](./ida_05.png)
 
 其首先获取当前 UTC 时间，格式为 `%Y%b%#d%#H`，然后转为大写，接下来：
 
 ![](./ida_06.png)
-
 ![](./ida_07.png)
 
 转为 Uint8List 后每个 byte + 4，这部分在函数内部完成。
@@ -390,7 +385,6 @@ function hookdecData() {
 这里注意 hash 函数包括两种算法，这里用的是 MD5，后面还会用 SHA256。
 
 ![](./ida_11.png)
-
 ![](./ida_12.png)
 
 如上，其结果经过三层 object 可见。
@@ -412,7 +406,6 @@ function hookdecData() {
 IV 是固定的，直接以 base64 的方式存储在 so 中。
 
 ![](./ida_16.png)
-
 ![](./ida_17.png)
 
 后面就是 AES 初始化和解密操作了，没有密码学上的魔改，参考 frida 部分，不再赘述。
@@ -444,13 +437,12 @@ IV 是固定的，直接以 base64 的方式存储在 so 中。
 
 通过上面的观察，AES 解密 / RSA 加密应该是调用了外部包，经过一番搜索，是如下两个：
 
-1. <https://github.com/leocavalcante/encrypt>
-2. <https://github.com/bcgit/pc-dart>
+1. https://github.com/leocavalcante/encrypt
+2. https://github.com/bcgit/pc-dart
 
 比如 RSA 其对应的关键函数：
 
 ![](./ida_r_04.png)
-
 ![](./ida_r_05.png)
 
 ## 小结

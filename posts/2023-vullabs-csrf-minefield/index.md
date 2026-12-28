@@ -6,27 +6,31 @@ tags: ["Web", "Sec", "VulLab"]
 aliases: ["/2023/VulLabs/csrf_minefield/"]
 ---
 
+- 靶场镜像：<https://www.vulnhub.com/entry/csrf-minefield-1,316/>
+- 参考笔记：<https://github.com/yaksas443/YaksasCSC-Lab/blob/master/WAPT-Lab/CSRF-Minefield.md>
+
 重要的业务逻辑，仅仅使用一个 GET/POST 来实现，如果这个 POST 很容易被伪造出来，那诱导受害者点击就能实现后台的一些敏感操作。
 
 ## 00 SameSite
 
-Chrome 从 80 开始默认开启 SameSite=Lax
+Chrome 从 80 开始默认开启 `SameSite=Lax`：
 
-Lax：GET 携带 Cookie，POST 不携带；None: 无限制；Strict：完全禁止第三方 Cookie
+- `Lax`：GET 携带 Cookie，POST 不携带
+- `None`：无限制
+- `Strict`：完全禁止第三方 Cookie
 
-SameSite：<https://web.dev/i18n/zh/samesite-cookies-explained/>
+参考：<https://web.dev/i18n/zh/samesite-cookies-explained/>
 
 所以这里使用火狐浏览器。
 
 ## 01 Bolt CMS 3.6.6
 
-后台地址：<http://192.168.29.140/bolt/public/bolt/login>
+后台地址：http://192.168.29.140/bolt/public/bolt/login
 
-介绍链接中的 [exploit](https://www.exploit-db.com/exploits/46664) 未能生效；从网上找到了：
+介绍链接中的 [exploit](https://www.exploit-db.com/exploits/46664) 未能生效，从网上找到了相关 CVE：
 
-<https://nvd.nist.gov/vuln/detail/cve-2020-4040>
-
-<https://nvd.nist.gov/vuln/detail/cve-2020-4041>
+- <https://nvd.nist.gov/vuln/detail/cve-2020-4040>
+- <https://nvd.nist.gov/vuln/detail/cve-2020-4041>
 
 ### xss/csrf
 
@@ -68,11 +72,11 @@ xss 和 csrf 都在 Preview 页面，在 POST 请求时未对 Cookie 作任何�
 
 在文件上传页面，上传一个 php shell code，但需要先修改为 .html，然后再重命名为 `.php\.`，会被自动修改为 `.php`。
 
-详细分析：<https://dl.packetstormsecurity.net/2007-exploits/boltcms370-xssxsrfexec.txt>
+详细分析：https://dl.packetstormsecurity.net/2007-exploits/boltcms370-xssxsrfexec.txt
 
 ## 02 PilusCart 1.4.1
 
-后台地址：<http://192.168.29.140/pilus/cabin/login.php>
+后台地址：http://192.168.29.140/pilus/cabin/login.php
 
 在添加新用户界面存在 CSRF，使用 burp 生成 PoC：
 
@@ -102,9 +106,7 @@ xss 和 csrf 都在 Preview 页面，在 POST 请求时未对 Cookie 作任何�
 
 ## 03 zzzphp CMS 1.6.1
 
-其绝大部分编辑内容或者修改内容都是单个 POST `save.php?act=xxx` 完成，且没有对 Referer 的校验与 token 的校验；
-
-比如：在模板管理页面下的模板编辑中，存在 csrf 漏洞。
+其绝大部分编辑内容或者修改内容都是单个 POST `save.php?act=xxx` 完成，且没有对 Referer 的校验与 token 的校验；比如在模板管理页面下的「模板编辑」中，存在 CSRF 漏洞：
 
 ```html
 <html>
@@ -276,16 +278,10 @@ xss 和 csrf 都在 Preview 页面，在 POST 请求时未对 Cookie 作任何�
 </html>
 ```
 
-## 10 OrientDB 3.0.17
-
-## 11 Apache CouchDB 2.3.1
+## 10 OrientDB 3.0.17 & 11 Apache CouchDB 2.3.1
 
 靶场中不存在这俩。
 
 ## 总结
 
-这个靶场都是 SameSite 前的一些漏洞，在后 SameSite 时代意义大不了。
-
-burp 的 csrf 靶场做的很好，可以参考：
-
-<https://portswigger.net/web-security/csrf/bypassing-samesite-restrictions>
+这个靶场都是 SameSite 前的一些漏洞，在后 SameSite 时代意义不大了。Burp 的 CSRF 靶场做得很好，可以参考：<https://portswigger.net/web-security/csrf/bypassing-samesite-restrictions>

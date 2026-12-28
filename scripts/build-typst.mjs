@@ -253,7 +253,12 @@ function main() {
     const outAssetDir = path.join(PUBLIC_TYPST_DIR, meta.slug);
     fs.mkdirSync(outAssetDir, { recursive: true });
 
-    // 1. Always compile original PDF
+    // 1. Copy original .typ source & compile original PDF
+    const typFilename = `${path.basename(meta.slug)}.typ`;
+    const typAbsPath = path.join(outAssetDir, typFilename);
+    fs.copyFileSync(absFile, typAbsPath);
+    const sourceUrl = `/typst/${meta.slug}/${typFilename}`;
+
     const pdfFilename = `${path.basename(meta.slug)}.pdf`;
     const pdfAbsPath = path.join(outAssetDir, pdfFilename);
     const pdfRes = runTypst(typstInfo.bin, [
@@ -381,6 +386,7 @@ function main() {
       featured: meta.featured,
       mode: meta.mode,
       pdfUrl,
+      sourceUrl,
       svgPages,
       html,
       headings,

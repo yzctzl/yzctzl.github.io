@@ -83,34 +83,6 @@ const hasToc = headings.filter((h) => h.depth >= 2 && h.depth <= 4).length >= 2;
             )
           }
         </div>
-
-        {
-          post.kind === 'typst' && post.typst && (
-            <div class="typst-bar" data-pagefind-ignore>
-              <div class="typst-bar-info">
-                <span>
-                  {post.typst.mode === 'html'
-                    ? '由 Typst 自动编译为响应式正文与原版 PDF'
-                    : post.typst.mode === 'svg'
-                      ? '矢量排版模式（保留 Typst 原始精确版面）'
-                      : 'PDF 预览模式（保留 Typst 原始精确版面）'}
-                </span>
-              </div>
-              <div class="typst-bar-actions">
-                {post.typst.mode === 'svg' && (
-                  <button type="button" class="btn-outline" data-typst-invert-toggle>
-                    夜间反色：开
-                  </button>
-                )}
-                {post.typst.pdfUrl && (
-                  <a class="btn-outline" href={post.typst.pdfUrl} download>
-                    下载原版 PDF ↓
-                  </a>
-                )}
-              </div>
-            </div>
-          )
-        }
       </header>
 
       <div class="prose">
@@ -150,6 +122,39 @@ const hasToc = headings.filter((h) => h.depth >= 2 && h.depth <= 4).length >= 2;
           )
         }
       </div>
+
+      {
+        post.kind === 'typst' && post.typst && (
+          <div class="typst-bar" data-pagefind-ignore>
+            <div class="typst-bar-info">
+              <span>
+                {post.typst.mode === 'html'
+                  ? '由 Typst 自动编译为响应式正文与原版 PDF'
+                  : post.typst.mode === 'svg'
+                    ? '矢量排版模式（保留 Typst 原始精确版面）'
+                    : 'PDF 预览模式（保留 Typst 原始精确版面）'}
+              </span>
+            </div>
+            <div class="typst-bar-actions">
+              {post.typst.mode === 'svg' && (
+                <button type="button" class="btn-outline" data-typst-invert-toggle>
+                  夜间反色：开
+                </button>
+              )}
+              {post.typst.sourceUrl && (
+                <a class="btn-outline" href={post.typst.sourceUrl} download>
+                  下载源码 (.typ) ↓
+                </a>
+              )}
+              {post.typst.pdfUrl && (
+                <a class="btn-outline" href={post.typst.pdfUrl} download>
+                  下载原版 PDF ↓
+                </a>
+              )}
+            </div>
+          </div>
+        )
+      }
 
       <LicenseNotice title={post.title} canonicalPath={`/posts/${post.slug}/`} />
 

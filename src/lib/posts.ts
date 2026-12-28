@@ -22,6 +22,7 @@ export interface TypstArtifact {
   featured?: boolean;
   mode: 'html' | 'svg' | 'pdf';
   pdfUrl?: string;
+  sourceUrl?: string;
   svgPages?: string[];
   html?: string;
   headings: PostHeading[];

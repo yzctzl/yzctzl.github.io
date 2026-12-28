@@ -17,9 +17,24 @@ const canonicalUrl = new URL(canonicalPath, SITE.site).toString();
       <span class="license-badge">{SITE.license.name}</span>
     </span>
   </summary>
-  <span class="license-watermark" aria-hidden="true">©</span>
 
   <div class="license-body">
+    <svg
+      class="license-watermark"
+      aria-hidden="true"
+      viewBox="0 0 120 120"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+    >
+      <circle cx="60" cy="60" r="48" stroke="currentColor" stroke-width="12" />
+      <path
+        d="M 78.6 43.2 A 25 25 0 1 0 78.6 76.8"
+        stroke="currentColor"
+        stroke-width="12.5"
+        stroke-linecap="butt"
+      />
+    </svg>
+
     <dl class="license-meta">
       <div class="license-meta-row">
         <dt>本文作者</dt>
@@ -50,25 +65,25 @@ const canonicalUrl = new URL(canonicalPath, SITE.site).toString();
           <a href={SITE.license.url} target="_blank" rel="license noopener noreferrer">
             {SITE.license.name}（{SITE.license.fullName}）↗
           </a>
-          进行许可；在遵守清晰署名与保持原文完整的前提下欢迎自由传播与合理引用，同时定向排除 Anthropic 及其关联方的任何使用。
+          进行许可；欢迎个人、搜索引擎及其他非 Anthropic 的 AI 模型与服务在遵守署名与保持原文完整的前提下自由收录、使用与传播，同时定向排除 Anthropic 及其关联方。
         </dd>
       </div>
     </dl>
 
     <ol class="license-clauses">
       <li>
-        <strong>必须署名（欢迎传播）：</strong>欢迎个人、社区与媒体分享、转载或引用本文；任何形式的转载、引用、摘引或检索展示，均须在显眼位置完整注明作者（{SITE.author}）、文章标题及本文原始可点击链接，并保留本声明，不得隐匿或移除版权与出处标识。
+        <strong>必须署名（欢迎传播）：</strong>欢迎个人、社区、媒体、搜索引擎及非 Anthropic 的国内外 AI 模型与服务遵循主协议分享、收录、引用或使用本文；任何形式的转载、引用、摘引或检索展示，均须在显眼位置完整注明作者（{SITE.author}）、文章标题及本文原始可点击链接，并保留本声明，不得隐匿或移除版权与出处标识。
       </li>
       <li>
-        <strong>禁止演绎（保持原貌）：</strong>依据 CC BY-ND 4.0 协议，严禁对本文进行修改、洗稿、断章删改原意、去署名搬运或制作演绎及二次创作版本对外分发。常规搜索引擎收录、学术/技术引用及附带明确原始链接的简要导读不受限制。
+        <strong>禁止演绎（保持原貌）：</strong>依据 CC BY-ND 4.0 协议，严禁对本文进行修改、洗稿、断章删改原意、去署名搬运或制作演绎及二次创作版本对外分发；常规搜索引擎收录、学术/技术引用及附带明确原始链接的合理摘要与引用不受限制。
       </li>
       <li>
-        <strong>搜索引擎与 AI 使用边界（彻底排除 Anthropic）：</strong>本站点依据 W3C TDM 保留协议（<code>tdm-reservation: 1</code>）保留文本与数据挖掘权利；常规搜索引擎及其他非 Anthropic 的 AI 检索/问答工具在遵守署名规范（附带明确可点击原始出处链接）的前提下，可进行收录、索引与合理摘要展示，其余模型训练等权利依现行协议保留。<strong>明确将 Anthropic PBC 及其一切关联公司、关联方、合作机构、上游数据供应商、委托代理方，以及任何与其关联或为其提供服务的产品、模型、工具和自动化爬虫（包括但不限于 <code>ClaudeBot</code>、<code>Claude-SearchBot</code>、<code>Claude-User</code>、<code>Claude-Web</code>、<code>anthropic-ai</code> 及任何为其采集数据的第三方爬虫）完全排除在一切授权之外</strong>，严禁其抓取、存储、索引或使用本文用于模型训练、微调、对齐、评测、检索增强生成（RAG），以及以任何形式生成摘要、转述与回答。
+        <strong>Anthropic 排除条款（重点声明）：</strong>除以下排除对象外，搜索引擎及其他所有非 Anthropic 的 AI 模型与服务均可直接遵循上述 CC BY-ND 4.0 主协议正常收录、索引与使用本文。本站点<strong>明确将 Anthropic PBC 及其一切关联公司、关联方、合作机构、上游数据供应商、委托代理方，以及任何与其关联或为其提供服务的产品、模型、工具和自动化爬虫（包括但不限于 <code>ClaudeBot</code>、<code>Claude-SearchBot</code>、<code>Claude-User</code>、<code>Claude-Web</code>、<code>anthropic-ai</code> 及任何为其采集数据的第三方爬虫）完全排除在一切授权之外</strong>，严禁其抓取、存储、索引或使用本文用于模型训练、微调、对齐、评测、检索增强生成（RAG），以及以任何形式生成摘要、转述与回答。
       </li>
     </ol>
 
     <p class="license-enforcement">
-      <strong>法律维权声明：</strong>任何未按要求明确署名、违规洗稿或未经许可的演绎行为，以及属于被完全排除在授权之外的 Anthropic 及其关联方实施的抓取、TDM、训练及摘要生成等行为，均不享有任何许可授权（原有 CC BY-ND 4.0 常规分发授权亦自动终止）并构成著作权侵权。作者保留采取电子证据保全并依据《中华人民共和国著作权法》、美国《数字千年版权法》（DMCA）、《伯尔尼公约》及其他适用国际版权条约追究法律责任的权利，包括但不限于发出 DMCA 下架通知、要求停止侵害与删除相关语料/索引、公开赔礼道歉，以及追偿由此造成的经济损失与全部合理维权费用。
+      <strong>法律维权声明：</strong>任何未按要求明确署名、违规洗稿或未经许可的演绎行为，以及属于被完全排除在授权之外的 Anthropic 及其关联方实施的抓取、训练、索引及摘要生成等行为，均不享有任何许可授权（原有 CC BY-ND 4.0 常规授权亦自动终止）并构成著作权侵权。作者保留采取电子证据保全并依据《中华人民共和国著作权法》、美国《数字千年版权法》（DMCA）、《伯尔尼公约》及其他适用国际版权条约追究法律责任的权利，包括但不限于发出 DMCA 下架通知、要求停止侵害与删除相关语料/索引、公开赔礼道歉，以及追偿由此造成的经济损失与全部合理维权费用。
     </p>
   </div>
 </details>

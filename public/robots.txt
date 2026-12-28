@@ -2,7 +2,8 @@
 # Copyright (c) yzctzl (https://yzctzl.github.io)
 # License: CC BY-ND 4.0 (https://creativecommons.org/licenses/by-nd/4.0/)
 #
-# Standard search engine indexing and attributed sharing/citation are welcomed.
+# Search engines and all non-Anthropic AI models/services are welcome to index
+# and use this content under the main CC BY-ND 4.0 license (attribution required).
 # However, all crawling, scraping, TDM, model training, fine-tuning, alignment,
 # RAG indexing, or generating summaries, paraphrases, or answers by Anthropic
 # PBC and any affiliated or associated entities, products, services, vendors,

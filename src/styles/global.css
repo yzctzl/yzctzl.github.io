@@ -30,7 +30,7 @@
 
   /* Layout metrics — Wide & compact editorial canvas (880px reading column) */
   --measure: 880px;
-  --container-max: 928px;
+  --container-max: 960px;
   --header-height: 54px;
   --toc-bar-height: 44px;
   --radius-sm: 4px;
@@ -1005,7 +1005,9 @@ button {
 }
 
 .prose img {
+  box-sizing: content-box;
   margin: 0.72em auto;
+  max-width: calc(100% - 2px);
   border-radius: var(--radius-sm);
   border: 1px solid var(--border);
   height: auto;

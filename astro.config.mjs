@@ -1,4 +1,4 @@
-import { defineConfig } from 'astro/config';
+import { defineConfig, passthroughImageService } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
 import remarkMath from 'remark-math';
 import rehypeKatex from 'rehype-katex';
@@ -17,6 +17,9 @@ export default defineConfig({
   site: 'https://yzctzl.github.io',
   output: 'static',
   trailingSlash: 'ignore',
+  image: {
+    service: passthroughImageService(),
+  },
   integrations: [
     sitemap({
       filter: (page) => !page.includes('/pagefind/'),

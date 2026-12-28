@@ -1,5 +1,11 @@
 /* ==========================================================================
-   Code Blocks (2:1 CJK Alignment + Ultra-Low-Saturation Shiki Dual Theme)
+   Layer 5 — 特殊内容块：代码块、KaTeX/Typst 数学公式与 Mermaid 矢量图表
+   --------------------------------------------------------------------------
+   关键设计约束：
+   1. 代码块与 Mermaid 块共用统一顶栏（复制 + 整行可点击折叠），正文显示上限锁定 32 行并配细滚动条；
+   2. `data-lang="text"` 代码块禁用编程连字，确保 ASCII / Unicode 框图每列竖线像素级对齐；
+   3. KaTeX 公式字号强制覆盖默认 1.21em 为 `1em`，与正文 `1.02rem` 视觉等大；块级悬停显示复制 LaTeX，行内点击即复制；
+   4. Mermaid 移除悬停「点击放大」角标，点击图表默认放大；框选文字使用半透明灰底避免 SVG 黑字配黑底。
    ========================================================================== */
 .code-block {
   margin: 0.9em 0;
@@ -100,6 +106,7 @@
   display: block;
 }
 
+/* 限制代码块展示高度为 32 行（32 * 1.62em + 上下各 12px 内边距），超长代码内部细滚动条滚动 */
 .code-block pre.astro-code,
 .prose pre {
   margin: 0;
@@ -140,6 +147,7 @@
   background: var(--text-muted);
 }
 
+/* 纯文本/框图禁用连字，防止 `----->` 等符号被连字缩短导致竖线错位 */
 .code-block[data-lang='text'] pre.astro-code,
 .code-block[data-lang='text'] pre.astro-code code {
   font-variant-ligatures: none;
@@ -180,7 +188,7 @@
   font-weight: var(--shiki-dark-font-weight);
 }
 
-/* KaTeX & Typst Vector Math Polish (Match body prose size + Copy LaTeX) */
+/* KaTeX 覆盖默认 1.21em 使其与正文 16.32px 完全等大；支持块级按钮与行内点击复制 LaTeX */
 .prose .katex {
   font-size: 1em;
 }

@@ -1,3 +1,11 @@
+/**
+ * 文章数据聚合与规范化层（Markdown + Typst 双源统一为 `UnifiedPost`）。
+ *
+ * 设计要点：
+ * - 统一合并 Astro Content Collection（`.md`）与 `scripts/build-typst.mjs` 产出的 `src/generated/typst/index.json`；
+ * - 日期格式化统一使用 UTC（`getUTCFullYear` / `getUTCMonth` / `getUTCDate`），避免本地与 GitHub Actions 时区差异导致日期偏移一天；
+ * - 首页仅筛选 `featured === true` 的文章，归档与标签页自动包含全量非草稿文章。
+ */
 import fs from 'node:fs';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
@@ -216,6 +224,9 @@ export async function renderMarkdownPost(entry: CollectionEntry<'posts'>) {
   return render(entry);
 }
 
+/**
+ * 统一按 UTC 提取 YYYY-MM-DD，防止 YAML 无时区日期（如 `2023-04-08`）在负时区机器上退回前一天。
+ */
 export function formatDateISO(d: Date): string {
   const y = d.getUTCFullYear();
   const m = String(d.getUTCMonth() + 1).padStart(2, '0');

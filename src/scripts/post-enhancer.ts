@@ -1,9 +1,9 @@
 /**
- * Article reading-experience enhancers:
- * 1. Top thin monochrome reading progress bar
- * 2. Code block & Mermaid block copy + whole-header fold/expand
- * 3. KaTeX display & inline LaTeX source copy
- * 4. Typst SVG dark-mode paper inversion toggle
+ * 文章页交互增强模块（由 `src/components/PostEnhancer.astro` 统一挂载）：
+ * 1. 顶栏与下拉目录之间的 2px 实时阅读进度条；
+ * 2. 代码块与 Mermaid 块一键复制源码 + 整行顶栏点击折叠/展开；
+ * 3. KaTeX 公式一键复制原始 LaTeX（读取 KaTeX 内置的 `<annotation encoding="application/x-tex">`：块级悬停按钮，行内点击复制并轻提示）；
+ * 4. Typst 矢量页模式下的夜间纸张反色开关。
  */
 
 import { copyText, flashButtonLabel, showToast } from './clipboard';

@@ -1,7 +1,10 @@
 /**
- * Pagefind full-text search modal (`Cmd/Ctrl + K`).
- * Lazy-loads `/pagefind/pagefind.js` only when the user first opens search.
- * Prevents background scroll via wheel/touch interception so document scrollbar width never shifts.
+ * Pagefind 全站中文检索弹窗控制器（快捷键 `Cmd/Ctrl + K`，归属 `src/components/SearchModal.astro`）。
+ *
+ * 关键细节：
+ * - 首次打开搜索框时才按需懒加载 `/pagefind/pagefind.js`，未搜索页面零检索脚本文本开销；
+ * - 通过拦截弹窗层 `wheel` / `touchmove` 事件阻止背景滚动，绝不修改 `body` 的 `overflow`，
+ *   从根源杜绝打开搜索时右侧系统滚动条消失/变宽引起的整页横向抖动。
  */
 
 interface PagefindResultData {

@@ -1,3 +1,9 @@
+/**
+ * Markdown / Shiki 构建期插件集（由 `astro.config.mjs` 注册）。
+ *
+ * 注意：修改本文件任何插件逻辑后，构建前需清理 `node_modules/.astro/data-store.json`，
+ * 否则 Astro 5 Content Layer 会复用缓存的旧渲染 HTML。
+ */
 import { visit } from 'unist-util-visit';
 
 function escapeHtml(str) {
@@ -9,8 +15,10 @@ function escapeHtml(str) {
 }
 
 /**
- * Remark plugin: convert ```mermaid code fences into raw HTML containers
- * BEFORE Shiki runs, preserving exact source text for light/dark re-renders.
+ * Remark 插件：在 Shiki 运行之前拦截 ```mermaid 代码块并包装为统一容器。
+ * - 顶栏提供与代码块风格一致的「复制」（复制原始 Mermaid 源码）与「折叠」（整行可点击折叠）按钮；
+ * - 原始源码保留在隐藏的 `<pre class="mermaid">` 中，供日夜主题切换重绘与一键复制复用；
+ * - 点击渲染后的 `.mermaid-svg-wrap` 图表区域默认触发全屏 Lightbox 放大（已隐藏悬停「点击放大」角标）。
  */
 export function remarkMermaid() {
   return (tree) => {

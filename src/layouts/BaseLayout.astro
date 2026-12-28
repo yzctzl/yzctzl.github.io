@@ -1,4 +1,13 @@
 ---
+/**
+ * 全站基础 HTML 布局壳（Layout Shell）。
+ *
+ * 职责划分：
+ * 1. 加载本地托管字体（Inter、Source Serif 4、Instrument Serif、Maple Mono）与渐进式中文字体 Noto Serif SC；
+ * 2. 注入 SEO / 版权 / 针对 Anthropic 爬虫的定向拒绝 Meta 标签（不屏蔽常规搜索引擎与其他 AI）；
+ * 3. 在 <head> 保留极简 6 行内联主题初始化脚本，确保首屏渲染前即生效，避免暗黑模式白屏闪烁（FOUC）；
+ * 4. 统一挂载顶栏 Header、阅读进度条（文章页启用）、页脚 Footer、返回顶部 BackToTop 与全文搜索 SearchModal。
+ */
 import '@fontsource-variable/inter';
 import '@fontsource-variable/source-serif-4/opsz.css';
 import '@fontsource-variable/source-serif-4/opsz-italic.css';
@@ -29,6 +38,7 @@ const {
   canonicalPath = Astro.url.pathname,
 } = Astro.props;
 
+// 首页浏览器标签页仅显示站点名 `Yzctzl`；内页显示 `页面标题 · Yzctzl`
 const pageTitle = title ? `${title} · ${SITE.title}` : SITE.title;
 const canonicalUrl = new URL(canonicalPath, SITE.site).toString();
 ---

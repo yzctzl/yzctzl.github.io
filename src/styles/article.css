@@ -1,5 +1,12 @@
 /* ==========================================================================
-   Article Layout (960px Reading Column + Sticky Top Breadcrumb Dropdown TOC)
+   Layer 4 — 文章详情页：浮动下拉面包屑 TOC、正文排版、三线表、Typst、版权声明与评论区
+   --------------------------------------------------------------------------
+   关键设计约束：
+   1. 浮动 TOC 紧贴顶栏吸顶，主条实时显示完整层级面包屑（如 01 -> 01.02），下拉仅展开一二级目录；
+   2. 正文图片采用 `box-sizing: content-box` + `max-width: calc(100% - 2px)`，避免 1px 边框挤压导致 1:1 截图变糊；
+   3. 段距紧凑高密度（`p` 下边距 `0.44em`），同时保持舒适行高 `1.74` 避免中文字形裁切；
+   4. 版权声明默认折叠且隐藏「展开/箭头/悬停变色」减少视觉干扰，展开后在卡片右上角呈现粗体 `©` 矢量水印；
+   5. Typst 下载栏位于文末版权声明正上方，提供源码与原版 PDF 下载。
    ========================================================================== */
 .toc-bar {
   position: sticky;
@@ -420,6 +427,7 @@
   margin: 1.15em 0;
 }
 
+/* content-box 确保 1px 边框向外扩展而非内缩图片像素，防止 100% 宽度下技术截图轻微缩放发虚 */
 .prose img {
   box-sizing: content-box;
   margin: 0.72em auto;
@@ -548,7 +556,7 @@
   background: var(--surface);
 }
 
-/* Article License & Anti-Scraping Legal Notice (Ultra-Minimal Collapsed, © Watermark When Open) */
+/* 版权声明：默认静默折叠（无展开文案、无箭头、无 hover 变色），手动点击展开后右上角展示粗体 © 矢量水印 */
 .license-notice {
   position: relative;
   overflow: hidden;

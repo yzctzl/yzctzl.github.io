@@ -1,5 +1,11 @@
 /* ==========================================================================
-   Homepage & Post Index Lists
+   Layer 3 — 列表类页面：首页 Hero、文章列表、归档时间线与标签云
+   --------------------------------------------------------------------------
+   关键设计约束：
+   1. 首页 Hero：左侧 Instrument Serif 大标题，右侧上下两行（签名 + 联系方式）与标题等高右对齐；
+   2. 首页文章行：标题右侧展示 #Tag 且将 `.post-row-tags` 提升至 z-index: 2，配合
+      `:not(:has(.post-row-tags:hover))` 屏蔽标签间隙处的整行文章跳转与下划线误触；
+   3. 文章摘要限制为 2–5 行（`-webkit-line-clamp: 5`），保证信息密度饱满且不冗长。
    ========================================================================== */
 .hero {
   display: flex;
@@ -111,6 +117,7 @@
   z-index: 1;
 }
 
+/* 悬停文章行时给标题加下划线，但鼠标落在右侧标签区（含标签间隙）时不触发误高亮 */
 .post-row-link:hover:not(:has(.post-row-tags:hover)) .post-row-title {
   text-decoration: underline;
   text-underline-offset: 4px;
@@ -165,6 +172,7 @@
   line-height: 1.5;
 }
 
+/* 摘要放宽至 5 行上限，配合 140–200 字精选摘要稳定呈现 3 行信息量 */
 .post-row-desc {
   margin: 3px 0 0;
   font-family: var(--font-serif);
@@ -177,6 +185,7 @@
   overflow: hidden;
 }
 
+/* 抬升整块标签容器至拉伸链接 (z-index: 1) 之上，彻底隔绝标签间隙误点文章 */
 .post-row-tags {
   position: relative;
   z-index: 2;

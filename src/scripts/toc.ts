@@ -1,6 +1,10 @@
 /**
- * Sticky top floating dropdown TOC with real-time breadcrumb hierarchy scroll spy.
- * Self-contained controller mounted alongside `src/components/Toc.astro`.
+ * 顶部浮动下拉目录与实时面包屑导航控制器（归属 `src/components/Toc.astro`）。
+ *
+ * 交互约定：
+ * - 吸顶主条实时显示完整归属层级面包屑（如 `01 章节 > 01.02 小节`）；
+ * - 点击主条展开的下拉菜单仅展示前两级目录，保持清爽易扫读；
+ * - 滚动监听采用 rAF 节流与 passive 事件，支持点击外部与 Esc 关闭。
  */
 
 interface Crumb {

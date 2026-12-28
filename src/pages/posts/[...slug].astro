@@ -1,4 +1,16 @@
 ---
+/**
+ * 文章详情页动态路由（同时承接 Markdown 与 Typst 双引擎文章）。
+ *
+ * 页面结构顺序（由上至下）：
+ * 1. 顶部浮动下拉面包屑目录（文章包含 >= 2 个二级~四级标题时显示）
+ * 2. 标题与单行元信息栏（左侧日期/字数/阅读时长，右侧标签）
+ * 3. 正文区域（Markdown 静态 HTML / Typst HTML 矢量公式 / Typst SVG 页 / Typst PDF 内嵌）
+ * 4. Typst 下载栏（仅 Typst 文章显示，位于正文末尾、版权声明正上方，提供源码 `.typ` 与原版 PDF 下载）
+ * 5. 默认折叠的版权声明与许可协议（CC BY-ND 4.0 + Anthropic 排除条款）
+ * 6. 上/下一篇导航 + GitHub Giscus 评论区
+ * 7. 按需挂载文章交互脚本（Mermaid 仅在文章包含 ```mermaid 时才加载）
+ */
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Toc from '../../components/Toc.astro';
 import PostEnhancer from '../../components/PostEnhancer.astro';
@@ -123,6 +135,7 @@ const hasToc = headings.filter((h) => h.depth >= 2 && h.depth <= 4).length >= 2;
         }
       </div>
 
+      {/* Typst 专属操作栏：置于正文末尾、版权声明正上方，提供原版源码与 PDF 下载 */}
       {
         post.kind === 'typst' && post.typst && (
           <div class="typst-bar" data-pagefind-ignore>

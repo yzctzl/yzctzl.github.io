@@ -285,6 +285,9 @@ function main() {
     if (meta.mode === 'html') {
       const tmpHtml = path.join(os.tmpdir(), `typst-${meta.slug.replace(/\//g, '_')}.html`);
       const tmpTyp = path.join(path.dirname(absFile), `.__html_math_${path.basename(absFile)}`);
+      // Typst 0.15 HTML 模式默认输出原生 MathML，在 Linux 下易回退为无衬线 Noto Sans Math 导致公式“退化”。
+      // 此处自动注入 #show math.equation 包装为 html.frame 矢量 SVG（New Computer Modern Math），
+      // 随后将 #000000 替换为 currentColor 以无缝适配日夜主题，字号与正文 16.32px 保持视觉等大。
       const mathPreamble = [
         '#show math.equation: it => context {',
         '  if target() == "html" {',

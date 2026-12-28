@@ -1,6 +1,12 @@
 /* ==========================================================================
-   Yzctzl — Pure Monochrome Editorial Minimalism
-   Stripe Press / Academic Monograph inspired design system
+   Layer 1 — 设计变量、等宽中英 2:1 字体回退、全局基础重置与阅读进度条
+   --------------------------------------------------------------------------
+   关键设计约束：
+   1. 纯黑白极简学术专著美学：严格使用黑白灰阶 Token，自动适配 `[data-theme="dark"]`；
+   2. 正文宽幅版心 `--container-max: 960px`（内边距各 24px -> 912px 内容宽），保证 876–905px 技术截图 1:1 像素无缩放；
+   3. `Maple Mono` 半角字宽为 0.60em，而系统中文回退字宽为 1.00em（1.67:1 会导致 ASCII 框图错位），
+      通过 `Mono CJK 2x` 的 `size-adjust: 120%` 将中文精确校准至 1.20em（严格 2:1）；
+   4. 阅读进度条固定在顶栏底边与浮动下拉 TOC 之间（`top: calc(var(--header-height) - 1px)`），视觉更醒目。
    ========================================================================== */
 
 /* Exact 2:1 CJK fallback paired with Maple Mono (0.6em Latin * 2 = 1.2em CJK) */
@@ -124,7 +130,7 @@ button {
   outline-offset: 2px;
 }
 
-/* Reading Progress Bar (2px monochrome line between top header and dropdown TOC) */
+/* 阅读进度条：2px 纯黑/白细线，特意置于顶栏与浮动下拉 TOC 之间（z-index 高于两者） */
 .reading-progress {
   position: fixed;
   top: calc(var(--header-height) - 1px);

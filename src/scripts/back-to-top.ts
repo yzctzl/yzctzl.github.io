@@ -1,5 +1,8 @@
 /**
- * Floating Back-to-Top button with live circular SVG reading progress ring.
+ * 右下角悬浮「返回顶部」按钮控制器（归属 `src/components/BackToTop.astro`）。
+ * - 仅当页面可滚动高度 > 480px 且已向下滚动超过 320px 时平滑淡入显示；
+ * - 外圈 SVG 圆环通过 `stroke-dashoffset` 实时反映当前阅读进度；
+ * - 点击平滑回到顶部（遵循系统 `prefers-reduced-motion` 无障碍设置）。
  */
 
 const RADIUS = 18.5;

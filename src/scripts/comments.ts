@@ -1,7 +1,11 @@
 /**
- * Giscus GitHub Discussions loader with automatic HTTPS custom-theme & live light/dark sync.
- * Falls back to built-in `light` / `transparent_dark` on local HTTP preview because browsers
- * block HTTPS iframes from loading HTTP stylesheets (Mixed Content).
+ * GitHub Discussions 评论区加载器（基于 Giscus，归属 `src/components/Comments.astro`）。
+ *
+ * 主题策略：
+ * - 线上 HTTPS 环境加载自定义极简柔和边框样式 `/giscus-light.css` 与 `/giscus-dark.css`；
+ * - 本地 `http://127.0.0.1` 预览自动回退至 Giscus 内置 `light` / `transparent_dark`，
+ *   避免浏览器拦截 HTTPS iframe 加载 HTTP 样式表（Mixed Content）导致评论框失样式；
+ * - 监听全站 `theme-change` 事件通过 `postMessage` 实时同步日夜主题。
  */
 
 export function initComments(): void {

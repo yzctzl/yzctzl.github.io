@@ -1,10 +1,12 @@
 /**
- * Fullscreen Lightbox viewer for article images and Mermaid SVG diagrams.
- * - Images open at 100% (or auto-fit if larger than viewport; never upscaled by default)
- * - Smooth 5%-step wheel zoom anchored around the cursor
- * - Grab-hand drag panning with zero scrollbars
- * - Percentage button / double-click / `0` key toggles cleanly between 100% and auto-fit
- * - Mermaid SVG text labels remain natively selectable & copyable (drag-pan ignores text targets)
+ * 全屏图片与 Mermaid 矢量图看图器（现代无滚动条画布模式）。
+ *
+ * 交互约定（均为多轮打磨后的定制需求）：
+ * 1. 默认打开尺寸：图片若能放进视口则 100% 原尺寸展示，超出则自动适应视口（默认绝不放大发虚）；
+ * 2. 缩放控制：每次滚轮或点击 ± 固定步进 5%（0.05），滚轮缩放以鼠标光标为锚点；
+ * 3. 100% / 自动适应切换：点击百分比按钮、双击画布或按 `0` 键仅判断 `scale` 是否为 100%（忽略平移偏移 `panX/panY`），确保拖动后再次点击依然正常切回自动适应；
+ * 4. Mermaid 克隆细节：必须将 Mermaid SVG 内部 `#id` 整体替换为 `${origId}-lb`，严禁直接删除 `id`，否则内联作用域样式失效导致节点变黑块；
+ * 5. Mermaid 文字可选中复制：点击/拖拽命中 `<text>`、`<tspan>`、`<foreignObject>` 等文本节点时不触发画布拖动与双击缩放，让原生选区复制与空白处小手拖拽共存。
  */
 
 interface GalleryItem {
@@ -137,6 +139,7 @@ export function initImageLightbox(): void {
     renderTransform();
   };
 
+  // 仅依据当前 scale 是否等于 100% 决定切换目标（刻意忽略 panX/panY，防止拖动后点击卡死在 100%）
   const toggle100AndAuto = () => {
     if (!baseW || !baseH) return;
     const autoScale = computeAutoFitScale();

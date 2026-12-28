@@ -31,10 +31,6 @@ export interface SiteConfig {
   email: string;
   telegram: string;
   github: string;
-  company: {
-    name: string;
-    url: string;
-  };
   license: {
     name: string;
     fullName: string;
@@ -64,10 +60,6 @@ export const SITE: SiteConfig = {
   email: 'yzctzl@gmail.com',
   telegram: 'https://t.me/tgMrZ',
   github: 'https://github.com/yzctzl',
-  company: {
-    name: 'IntriDim',
-    url: 'https://intridim.com',
-  },
   // 许可协议：采用 CC BY-ND 4.0（允许署名传播与搜索引擎/非 Anthropic AI 使用，定向排除 Anthropic）
   license: {
     name: 'CC BY-ND 4.0',
@@ -88,7 +80,6 @@ export const SITE: SiteConfig = {
     { label: '文章', href: '/' },
     { label: '归档', href: '/archive/' },
     { label: '标签', href: '/tags/' },
-    { label: 'IntriDim', href: 'https://intridim.com', external: true },
   ],
   labs: [
     // 默认不曝光独立单页；若希望某单页出现在 /labs/ 索引中，取消注释并登记即可：

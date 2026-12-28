@@ -81,6 +81,88 @@ export function remarkCurrencyGuard() {
 }
 
 /**
+ * Remark 插件：将单行 `$$...$$` 自动提升为真正的居中块级公式（`math` / `math-display`）。
+ *
+ * 背景：`remark-math@6` 仅把跨多行的 `$$\n...\n$$` 解析为块级 `math`，
+ * 而单行 `$$...$$`（无论前后是否有空行）会被当作 `inlineMath` 渲染成左对齐的行内样式。
+ * 本插件检测所有以 `$$` 包裹的 `inlineMath` 节点，将其从段落中拆出并升级为标准块级公式，
+ * 让后续 `rehype-katex` 统一输出居中的 `.katex-display` 与完整行间分式，并挂载「复制 LaTeX」按钮。
+ */
+export function remarkPromoteDisplayMath() {
+  return (tree, file) => {
+    const raw = typeof file?.value === 'string' ? file.value : String(file?.value || '');
+
+    const isDoubleDollarMath = (node) => {
+      if (!node || node.type !== 'inlineMath') return false;
+      const start = node.position?.start?.offset;
+      const end = node.position?.end?.offset;
+      if (typeof start === 'number' && typeof end === 'number' && raw) {
+        return raw.slice(start, end).startsWith('$$') && raw.slice(start, end).endsWith('$$');
+      }
+      return false;
+    };
+
+    const makeDisplayMathNode = (value) => ({
+      type: 'math',
+      value,
+      data: {
+        hName: 'pre',
+        hChildren: [
+          {
+            type: 'element',
+            tagName: 'code',
+            properties: { className: ['language-math', 'math-display'] },
+            children: [{ type: 'text', value }],
+          },
+        ],
+      },
+    });
+
+    visit(tree, 'paragraph', (node, index, parent) => {
+      if (!parent || typeof index !== 'number' || !Array.isArray(node.children)) return;
+      if (!node.children.some(isDoubleDollarMath)) return;
+
+      const replacement = [];
+      let buffer = [];
+
+      const flushBuffer = () => {
+        // Trim leading/trailing pure-whitespace text nodes created around split `$$...$$`
+        while (buffer.length && buffer[0].type === 'text' && !buffer[0].value.trim()) {
+          buffer.shift();
+        }
+        while (
+          buffer.length &&
+          buffer[buffer.length - 1].type === 'text' &&
+          !buffer[buffer.length - 1].value.trim()
+        ) {
+          buffer.pop();
+        }
+        if (buffer.length > 0) {
+          if (buffer[0].type === 'text') buffer[0].value = buffer[0].value.replace(/^\s+/, '');
+          const last = buffer[buffer.length - 1];
+          if (last.type === 'text') last.value = last.value.replace(/\s+$/, '');
+          replacement.push({ type: 'paragraph', children: buffer });
+        }
+        buffer = [];
+      };
+
+      for (const child of node.children) {
+        if (isDoubleDollarMath(child)) {
+          flushBuffer();
+          replacement.push(makeDisplayMathNode((child.value || '').trim()));
+        } else {
+          buffer.push(child);
+        }
+      }
+      flushBuffer();
+
+      parent.children.splice(index, 1, ...replacement);
+      return index + replacement.length;
+    });
+  };
+}
+
+/**
  * Rehype plugin: wrap every <table> in <div class="table-wrap"> for
  * smooth horizontal scrolling on narrow viewports.
  */

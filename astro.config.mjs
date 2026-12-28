@@ -18,6 +18,7 @@ import {
   remarkMermaid,
   remarkStripBareH1,
   remarkCurrencyGuard,
+  remarkPromoteDisplayMath,
   rehypeTableWrap,
   rehypeExternalLinks,
   shikiCodeBlockTransformer,
@@ -60,6 +61,7 @@ export default defineConfig({
       remarkStripBareH1,
       [remarkMath, { singleDollarTextMath: true }],
       remarkCurrencyGuard,
+      remarkPromoteDisplayMath,
     ],
     rehypePlugins: [
       [

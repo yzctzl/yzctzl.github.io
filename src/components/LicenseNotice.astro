@@ -88,22 +88,13 @@ const canonicalUrl = new URL(canonicalPath, SITE.site).toString();
   </div>
 </details>
 
-<script is:inline>
-  (() => {
-    const btn = document.querySelector('[data-copy-license-url]');
-    if (!btn) return;
-    btn.addEventListener('click', async () => {
-      const url = btn.getAttribute('data-copy-license-url') || window.location.href;
-      try {
-        await navigator.clipboard.writeText(url);
-        const orig = btn.textContent;
-        btn.textContent = '已复制';
-        setTimeout(() => {
-          btn.textContent = orig;
-        }, 1600);
-      } catch {
-        // Ignore clipboard errors in restricted contexts
-      }
-    });
-  })();
+<script>
+  import { copyText, flashButtonLabel } from '../scripts/clipboard';
+
+  const btn = document.querySelector<HTMLElement>('[data-copy-license-url]');
+  btn?.addEventListener('click', async () => {
+    const url = btn.getAttribute('data-copy-license-url') || window.location.href;
+    const ok = await copyText(url);
+    flashButtonLabel(btn, ok);
+  });
 </script>

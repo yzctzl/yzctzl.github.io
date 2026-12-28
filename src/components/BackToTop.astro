@@ -1,7 +1,7 @@
 ---
 /**
  * Refined monochrome Back-to-Top button with live circular scroll progress ring.
- * Appears smoothly after scrolling past 320px and stays tucked beside the reading column.
+ * Controller lives in `src/scripts/back-to-top.ts`.
  */
 ---
 
@@ -46,54 +46,7 @@
   </svg>
 </button>
 
-<script is:inline>
-  (() => {
-    const btn = document.getElementById('back-to-top');
-    const ring = document.getElementById('back-to-top-progress');
-    if (!btn || !ring) return;
-
-    const RADIUS = 18.5;
-    const CIRCUMFERENCE = 2 * Math.PI * RADIUS;
-    ring.style.strokeDasharray = `${CIRCUMFERENCE.toFixed(2)}`;
-    ring.style.strokeDashoffset = `${CIRCUMFERENCE.toFixed(2)}`;
-
-    const SHOW_THRESHOLD = 320;
-    let ticking = false;
-
-    const sync = () => {
-      const doc = document.documentElement;
-      const scrollY = window.scrollY || doc.scrollTop || 0;
-      const maxScroll = Math.max(0, doc.scrollHeight - doc.clientHeight);
-      const ratio = maxScroll > 0 ? Math.min(1, Math.max(0, scrollY / maxScroll)) : 0;
-
-      const visible = scrollY > SHOW_THRESHOLD && maxScroll > 480;
-      btn.classList.toggle('is-visible', visible);
-      btn.tabIndex = visible ? 0 : -1;
-      btn.setAttribute('aria-hidden', visible ? 'false' : 'true');
-
-      const offset = CIRCUMFERENCE * (1 - ratio);
-      ring.style.strokeDashoffset = `${offset.toFixed(2)}`;
-      ticking = false;
-    };
-
-    const onScroll = () => {
-      if (!ticking) {
-        ticking = true;
-        requestAnimationFrame(sync);
-      }
-    };
-
-    window.addEventListener('scroll', onScroll, { passive: true });
-    window.addEventListener('resize', onScroll, { passive: true });
-
-    btn.addEventListener('click', () => {
-      const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      window.scrollTo({
-        top: 0,
-        behavior: reduceMotion ? 'auto' : 'smooth',
-      });
-    });
-
-    sync();
-  })();
+<script>
+  import { initBackToTop } from '../scripts/back-to-top';
+  initBackToTop();
 </script>

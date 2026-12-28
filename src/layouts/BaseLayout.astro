@@ -96,29 +96,9 @@ const canonicalUrl = new URL(canonicalPath, SITE.site).toString();
     <BackToTop />
     <SearchModal />
 
-    <script is:inline>
-      (() => {
-        const applyTheme = (theme) => {
-          document.documentElement.dataset.theme = theme;
-          localStorage.setItem('theme', theme);
-          window.dispatchEvent(new CustomEvent('theme-change', { detail: { theme } }));
-        };
-
-        document.addEventListener('click', (e) => {
-          const btn = e.target.closest('[data-theme-toggle]');
-          if (!btn) return;
-          const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
-          applyTheme(next);
-        });
-
-        window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', (e) => {
-          if (!localStorage.getItem('theme')) {
-            const theme = e.matches ? 'dark' : 'light';
-            document.documentElement.dataset.theme = theme;
-            window.dispatchEvent(new CustomEvent('theme-change', { detail: { theme } }));
-          }
-        });
-      })();
+    <script>
+      import { initThemeToggle } from '../scripts/theme';
+      initThemeToggle();
     </script>
   </body>
 </html>

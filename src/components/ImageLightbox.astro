@@ -3,15 +3,21 @@
   id="image-lightbox"
   role="dialog"
   aria-modal="true"
-  aria-label="图片全屏查看"
+  aria-label="图片与图表全屏查看"
   hidden
   data-pagefind-ignore
 >
   <div class="lightbox-topbar">
     <span class="lightbox-counter" id="lightbox-counter">1 / 1</span>
     <div class="lightbox-controls">
-      <button type="button" class="lightbox-btn" id="lightbox-zoom-btn" title="切换 100% 原图 / 适应屏幕 (Z)">
+      <button type="button" class="lightbox-btn" id="lightbox-zoom-out" aria-label="缩小 5% (-)" title="缩小 5% (-)">
+        −
+      </button>
+      <button type="button" class="lightbox-btn lightbox-zoom-readout" id="lightbox-zoom-btn" title="点击切换 100% / 自动适应 (0)">
         100%
+      </button>
+      <button type="button" class="lightbox-btn" id="lightbox-zoom-in" aria-label="放大 5% (+)" title="放大 5% (+)">
+        +
       </button>
       <button type="button" class="lightbox-btn lightbox-close-btn" id="lightbox-close-btn" aria-label="关闭看图 (Esc)" title="关闭 (Esc)">
         ✕
@@ -26,7 +32,10 @@
   </button>
 
   <div class="lightbox-stage" id="lightbox-stage">
-    <img class="lightbox-img" id="lightbox-img" src="" alt="" />
+    <div class="lightbox-canvas" id="lightbox-canvas">
+      <img class="lightbox-img" id="lightbox-img" src="" alt="" draggable="false" />
+      <div class="lightbox-svg-card" id="lightbox-svg-card" hidden></div>
+    </div>
   </div>
 
   <button type="button" class="lightbox-nav lightbox-next" id="lightbox-next" aria-label="下一张 (→)" title="下一张 (→)">
@@ -45,7 +54,9 @@
   (() => {
     const overlay = document.getElementById('image-lightbox');
     const stage = document.getElementById('lightbox-stage');
+    const canvas = document.getElementById('lightbox-canvas');
     const imgEl = document.getElementById('lightbox-img');
+    const svgCard = document.getElementById('lightbox-svg-card');
     const counterEl = document.getElementById('lightbox-counter');
     const captionEl = document.getElementById('lightbox-caption');
     const dimsEl = document.getElementById('lightbox-dims');
@@ -53,65 +64,213 @@
     const nextBtn = document.getElementById('lightbox-next');
     const closeBtn = document.getElementById('lightbox-close-btn');
     const zoomBtn = document.getElementById('lightbox-zoom-btn');
+    const zoomInBtn = document.getElementById('lightbox-zoom-in');
+    const zoomOutBtn = document.getElementById('lightbox-zoom-out');
 
-    if (!overlay || !stage || !imgEl) return;
+    if (!overlay || !stage || !canvas || !imgEl || !svgCard) return;
 
-    const getGalleryImages = () =>
-      Array.from(document.querySelectorAll('.prose img')).filter(
-        (im) => !im.closest('.mermaid-block')
-      );
+    const ZOOM_STEP = 0.05;
+    const MIN_SCALE = 0.2;
+    const MAX_SCALE = 5.0;
+
+    const getGalleryItems = () => {
+      const nodes = Array.from(document.querySelectorAll('.prose img, .prose .mermaid-svg-wrap svg'));
+      const items = [];
+      for (const node of nodes) {
+        if (node.tagName.toLowerCase() === 'img') {
+          if (node.closest('.mermaid-block')) continue;
+          items.push({ kind: 'img', el: node });
+        } else {
+          items.push({ kind: 'svg', el: node });
+        }
+      }
+      return items;
+    };
 
     let gallery = [];
     let currentIdx = 0;
-    let isNativeZoom = false;
-    let lastWheelAt = 0;
+    let currentKind = 'img';
+    let baseW = 0;
+    let baseH = 0;
+    let defaultScale = 1;
+    let scale = 1;
+    let panX = 0;
+    let panY = 0;
 
-    const updateZoomState = () => {
-      overlay.classList.toggle('is-zoomed', isNativeZoom);
-      if (zoomBtn) {
-        const oversized =
-          imgEl.naturalWidth > window.innerWidth - 112 ||
-          imgEl.naturalHeight > window.innerHeight - 112;
-        zoomBtn.hidden = !oversized;
-        zoomBtn.textContent = isNativeZoom ? '适应页面' : '100% 原图';
+    let isDragging = false;
+    let didDrag = false;
+    let dragStartX = 0;
+    let dragStartY = 0;
+    let dragOriginPanX = 0;
+    let dragOriginPanY = 0;
+
+    const clampScale = (s) => Math.min(MAX_SCALE, Math.max(MIN_SCALE, Math.round(s * 100) / 100));
+
+    const getSvgNaturalSize = (svg) => {
+      const vb = svg.getAttribute('viewBox');
+      if (vb) {
+        const parts = vb.trim().split(/[\s,]+/).map(Number);
+        if (parts.length === 4 && parts[2] > 0 && parts[3] > 0) {
+          return { w: parts[2], h: parts[3] };
+        }
       }
+      const rect = svg.getBoundingClientRect();
+      return { w: Math.max(rect.width, 320), h: Math.max(rect.height, 200) };
+    };
+
+    const renderTransform = () => {
+      if (!baseW || !baseH) return;
+      const w = Math.max(1, Math.round(baseW * scale));
+      const h = Math.max(1, Math.round(baseH * scale));
+
+      if (currentKind === 'svg') {
+        const svg = svgCard.querySelector('svg');
+        if (svg) {
+          svg.style.width = `${w}px`;
+          svg.style.height = `${h}px`;
+        }
+      } else {
+        imgEl.style.width = `${w}px`;
+        imgEl.style.height = `${h}px`;
+      }
+
+      canvas.style.transform = `translate(${Math.round(panX)}px, ${Math.round(panY)}px)`;
+
+      const pct = Math.round(scale * 100);
+      if (zoomBtn) zoomBtn.textContent = `${pct}%`;
+      if (dimsEl) {
+        dimsEl.textContent =
+          currentKind === 'svg'
+            ? `Mermaid SVG · ${pct}% · 滚轮缩放 / 拖动平移`
+            : `${baseW} × ${baseH} · 滚轮缩放 / 拖动平移`;
+      }
+    };
+
+    const computeAutoFitScale = () => {
+      const padX = currentKind === 'svg' ? 200 : 144;
+      const padY = currentKind === 'svg' ? 180 : 128;
+      const availW = Math.max(240, window.innerWidth - padX);
+      const availH = Math.max(200, window.innerHeight - padY);
+      const fit = Math.min(availW / baseW, availH / baseH);
+      return clampScale(Math.floor(fit / ZOOM_STEP) * ZOOM_STEP || ZOOM_STEP);
+    };
+
+    const computeDefaultScale = () => {
+      const autoFit = computeAutoFitScale();
+      if (currentKind === 'svg') {
+        return clampScale(Math.min(autoFit, 1.6));
+      }
+      // Images: default 100% if fits, otherwise shrink-to-fit cleanly (never upscale on open)
+      return autoFit >= 1 ? 1 : autoFit;
+    };
+
+    const resetView = () => {
+      scale = defaultScale;
+      panX = 0;
+      panY = 0;
+      renderTransform();
+    };
+
+    // Click percentage button / double-click / press 0: toggle 100% <-> auto-fit cleanly
+    const toggle100AndAuto = () => {
+      if (!baseW || !baseH) return;
+      const autoScale = computeAutoFitScale();
+      const at100 = Math.abs(scale - 1) < 0.001;
+      scale = at100 ? autoScale : 1;
+      panX = 0;
+      panY = 0;
+      renderTransform();
+    };
+
+    const zoomBy = (delta, pivotClientX, pivotClientY) => {
+      if (!baseW || !baseH) return;
+      const prevScale = scale;
+      // Snap cleanly to 5% grid
+      const nextStep = Math.round((scale + delta) / ZOOM_STEP) * ZOOM_STEP;
+      const nextScale = clampScale(nextStep);
+      if (nextScale === prevScale) return;
+
+      // Zoom anchored around cursor position when provided
+      if (typeof pivotClientX === 'number' && typeof pivotClientY === 'number') {
+        const rect = stage.getBoundingClientRect();
+        const cx = rect.left + rect.width / 2;
+        const cy = rect.top + rect.height / 2;
+        const dx = pivotClientX - cx - panX;
+        const dy = pivotClientY - cy - panY;
+        const ratio = nextScale / prevScale;
+        panX -= dx * (ratio - 1);
+        panY -= dy * (ratio - 1);
+      }
+
+      scale = nextScale;
+      renderTransform();
     };
 
     const showIndex = (idx) => {
       if (!gallery.length) return;
       currentIdx = (idx + gallery.length) % gallery.length;
-      isNativeZoom = false;
-      overlay.classList.remove('is-zoomed');
-      stage.scrollTop = 0;
-      stage.scrollLeft = 0;
+      panX = 0;
+      panY = 0;
 
-      const target = gallery[currentIdx];
-      const src = target.currentSrc || target.getAttribute('src') || '';
-      const alt = target.getAttribute('alt') || '';
-
-      imgEl.src = src;
-      imgEl.alt = alt;
-
+      const item = gallery[currentIdx];
+      currentKind = item.kind;
       if (counterEl) counterEl.textContent = `${currentIdx + 1} / ${gallery.length}`;
-      if (captionEl) captionEl.textContent = alt;
-      if (dimsEl) dimsEl.textContent = '';
 
       const single = gallery.length <= 1;
       if (prevBtn) prevBtn.hidden = single;
       if (nextBtn) nextBtn.hidden = single;
 
-      const onLoaded = () => {
-        if (dimsEl && imgEl.naturalWidth && imgEl.naturalHeight) {
-          dimsEl.textContent = `${imgEl.naturalWidth} × ${imgEl.naturalHeight}`;
+      if (item.kind === 'svg') {
+        imgEl.hidden = true;
+        svgCard.hidden = false;
+
+        const { w, h } = getSvgNaturalSize(item.el);
+        baseW = w;
+        baseH = h;
+
+        const origId = item.el.getAttribute('id') || '';
+        const lbId = origId ? `${origId}-lb` : `mermaid-lb-${Date.now()}`;
+        const rawHtml = origId ? item.el.outerHTML.replaceAll(origId, lbId) : item.el.outerHTML;
+        svgCard.innerHTML = rawHtml;
+        const clone = svgCard.querySelector('svg');
+        if (clone) {
+          clone.style.maxWidth = 'none';
+          clone.style.maxHeight = 'none';
+          clone.style.display = 'block';
         }
-        updateZoomState();
-      };
-      if (imgEl.complete && imgEl.naturalWidth) onLoaded();
-      else imgEl.onload = onLoaded;
+
+        if (captionEl) captionEl.textContent = 'Mermaid 图表';
+        defaultScale = computeDefaultScale();
+        resetView();
+      } else {
+        svgCard.hidden = true;
+        svgCard.innerHTML = '';
+        imgEl.hidden = false;
+        imgEl.style.width = '';
+        imgEl.style.height = '';
+
+        const target = item.el;
+        const src = target.currentSrc || target.getAttribute('src') || '';
+        const alt = target.getAttribute('alt') || '';
+
+        imgEl.src = src;
+        imgEl.alt = alt;
+        if (captionEl) captionEl.textContent = alt;
+        if (dimsEl) dimsEl.textContent = '';
+
+        const onLoaded = () => {
+          baseW = imgEl.naturalWidth || 1;
+          baseH = imgEl.naturalHeight || 1;
+          defaultScale = computeDefaultScale();
+          resetView();
+        };
+        if (imgEl.complete && imgEl.naturalWidth) onLoaded();
+        else imgEl.onload = onLoaded;
+      }
     };
 
     const openAt = (idx) => {
-      gallery = getGalleryImages();
+      gallery = getGalleryItems();
       if (!gallery.length) return;
       overlay.hidden = false;
       requestAnimationFrame(() => overlay.classList.add('open'));
@@ -120,20 +279,90 @@
 
     const close = () => {
       overlay.classList.remove('open');
+      overlay.classList.remove('is-dragging');
       overlay.hidden = true;
-      isNativeZoom = false;
+      isDragging = false;
+      svgCard.innerHTML = '';
     };
 
-    // Click any prose image to open Lightbox
+    // Open on click of any prose image or Mermaid block
     document.addEventListener('click', (e) => {
+      const mermaidBlock = e.target.closest('.prose .mermaid-block');
+      if (mermaidBlock) {
+        const svg = mermaidBlock.querySelector('.mermaid-svg-wrap svg');
+        if (!svg) return;
+        const list = getGalleryItems();
+        const idx = list.findIndex((it) => it.kind === 'svg' && it.el === svg);
+        if (idx >= 0) {
+          e.preventDefault();
+          openAt(idx);
+        }
+        return;
+      }
+
       const clickedImg = e.target.closest('.prose img');
-      if (!clickedImg || clickedImg.closest('.mermaid-block')) return;
-      const list = getGalleryImages();
-      const idx = list.indexOf(clickedImg);
+      if (!clickedImg) return;
+      const list = getGalleryItems();
+      const idx = list.findIndex((it) => it.kind === 'img' && it.el === clickedImg);
       if (idx >= 0) {
         e.preventDefault();
         openAt(idx);
       }
+    });
+
+    // Grab-hand dragging anywhere on the canvas (image or Mermaid card)
+    canvas.addEventListener('pointerdown', (e) => {
+      if (e.button !== 0) return;
+      isDragging = true;
+      didDrag = false;
+      dragStartX = e.clientX;
+      dragStartY = e.clientY;
+      dragOriginPanX = panX;
+      dragOriginPanY = panY;
+      overlay.classList.add('is-dragging');
+      canvas.setPointerCapture(e.pointerId);
+      e.preventDefault();
+    });
+
+    canvas.addEventListener('pointermove', (e) => {
+      if (!isDragging) return;
+      const dx = e.clientX - dragStartX;
+      const dy = e.clientY - dragStartY;
+      if (Math.abs(dx) > 3 || Math.abs(dy) > 3) didDrag = true;
+      panX = dragOriginPanX + dx;
+      panY = dragOriginPanY + dy;
+      renderTransform();
+    });
+
+    const endDrag = (e) => {
+      if (!isDragging) return;
+      isDragging = false;
+      overlay.classList.remove('is-dragging');
+      try {
+        canvas.releasePointerCapture(e.pointerId);
+      } catch {}
+    };
+    canvas.addEventListener('pointerup', endDrag);
+    canvas.addEventListener('pointercancel', endDrag);
+
+    // Double-click canvas to toggle 100% <-> auto-fit
+    canvas.addEventListener('dblclick', (e) => {
+      e.stopPropagation();
+      toggle100AndAuto();
+    });
+
+    canvas.addEventListener('click', (e) => {
+      e.stopPropagation();
+    });
+
+    // Click blurred empty stage backdrop to close
+    stage.addEventListener('click', (e) => {
+      if (e.target === stage && !didDrag) close();
+      didDrag = false;
+    });
+
+    overlay.addEventListener('click', (e) => {
+      if (e.target === overlay) close();
     });
 
     prevBtn?.addEventListener('click', (e) => {
@@ -151,45 +380,29 @@
       close();
     });
 
+    zoomInBtn?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      zoomBy(ZOOM_STEP);
+    });
+
+    zoomOutBtn?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      zoomBy(-ZOOM_STEP);
+    });
+
     zoomBtn?.addEventListener('click', (e) => {
       e.stopPropagation();
-      isNativeZoom = !isNativeZoom;
-      updateZoomState();
+      toggle100AndAuto();
     });
 
-    imgEl.addEventListener('click', (e) => {
-      e.stopPropagation();
-      const oversized =
-        imgEl.naturalWidth > window.innerWidth - 112 ||
-        imgEl.naturalHeight > window.innerHeight - 112;
-      if (oversized) {
-        isNativeZoom = !isNativeZoom;
-        updateZoomState();
-      }
-    });
-
-    // Click blurred backdrop to close
-    stage.addEventListener('click', (e) => {
-      if (e.target === stage) close();
-    });
-
-    overlay.addEventListener('click', (e) => {
-      if (e.target === overlay) close();
-    });
-
-    // Mouse wheel: switch previous/next image when fit; prevent background scroll when single image
+    // Mouse wheel anywhere in lightbox -> 5% step smooth zoom toward cursor
     overlay.addEventListener(
       'wheel',
       (e) => {
-        if (overlay.hidden || isNativeZoom) return;
+        if (overlay.hidden) return;
         e.preventDefault();
-        if (gallery.length <= 1) return;
-        const now = Date.now();
-        if (now - lastWheelAt < 220) return;
-        if (Math.abs(e.deltaY) < 8 && Math.abs(e.deltaX) < 8) return;
-        lastWheelAt = now;
-        const delta = Math.abs(e.deltaY) >= Math.abs(e.deltaX) ? e.deltaY : e.deltaX;
-        showIndex(delta > 0 ? currentIdx + 1 : currentIdx - 1);
+        if (Math.abs(e.deltaY) < 1) return;
+        zoomBy(e.deltaY < 0 ? ZOOM_STEP : -ZOOM_STEP, e.clientX, e.clientY);
       },
       { passive: false }
     );
@@ -197,12 +410,12 @@
     overlay.addEventListener(
       'touchmove',
       (e) => {
-        if (!overlay.hidden && !isNativeZoom) e.preventDefault();
+        if (!overlay.hidden) e.preventDefault();
       },
       { passive: false }
     );
 
-    // Keyboard navigation
+    // Keyboard shortcuts
     document.addEventListener('keydown', (e) => {
       if (overlay.hidden) return;
       if (e.key === 'Escape') {
@@ -214,15 +427,15 @@
       } else if (e.key === 'ArrowRight') {
         e.preventDefault();
         showIndex(currentIdx + 1);
-      } else if (e.key.toLowerCase() === 'z') {
-        const oversized =
-          imgEl.naturalWidth > window.innerWidth - 112 ||
-          imgEl.naturalHeight > window.innerHeight - 112;
-        if (oversized) {
-          e.preventDefault();
-          isNativeZoom = !isNativeZoom;
-          updateZoomState();
-        }
+      } else if (e.key === '+' || e.key === '=') {
+        e.preventDefault();
+        zoomBy(ZOOM_STEP);
+      } else if (e.key === '-') {
+        e.preventDefault();
+        zoomBy(-ZOOM_STEP);
+      } else if (e.key === '0') {
+        e.preventDefault();
+        toggle100AndAuto();
       }
     });
   })();

@@ -1,0 +1,34 @@
+{
+  "name": "yzctzl.github.io",
+  "version": "2.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "bun run build:typst && astro dev",
+    "build:typst": "bun scripts/build-typst.mjs",
+    "sync:standalone": "bun scripts/sync-standalone.mjs",
+    "build": "bun run build:typst && astro build && bunx pagefind --site dist --output-subdir pagefind && bun run sync:standalone",
+    "preview": "astro preview",
+    "check": "bun run build:typst && astro check"
+  },
+  "dependencies": {
+    "@astrojs/rss": "^4.0.12",
+    "@astrojs/sitemap": "^3.3.0",
+    "@fontsource-variable/inter": "^5.2.5",
+    "@fontsource-variable/jetbrains-mono": "^5.2.5",
+    "@fontsource-variable/source-serif-4": "^6.0.1",
+    "@fontsource/instrument-serif": "^6.0.0",
+    "@fontsource/maple-mono": "^6.0.0",
+    "astro": "^5.7.10",
+    "katex": "^0.16.22",
+    "mermaid": "^11.6.0",
+    "rehype-katex": "^7.0.1",
+    "remark-math": "^6.0.0",
+    "unist-util-visit": "^5.0.0"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.4",
+    "pagefind": "^1.3.0",
+    "typescript": "^5.8.3"
+  }
+}

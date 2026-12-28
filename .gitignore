@@ -1,0 +1,16 @@
+# Dependencies & build output
+node_modules/
+dist/
+.astro/
+.env
+.env.*
+
+# Generated artifacts (rebuilt automatically in CI & local build)
+src/generated/
+public/typst/
+
+# Local handoff / OS / editor noise
+DESIGN_HANDOFF.md
+.DS_Store
+Thumbs.db
+*.log

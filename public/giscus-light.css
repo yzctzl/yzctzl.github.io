@@ -1,0 +1,7 @@
+@import url('https://giscus.app/themes/noborder_light.css');
+
+main {
+  --color-border-default: #d4d4d8;
+  --color-border-muted: #e6e6e8;
+  --color-segmented-control-button-selected-border: #d4d4d8;
+}

@@ -1579,10 +1579,10 @@ button {
   gap: 12px;
 }
 
-/* GitHub Giscus Comments Section */
+/* GitHub Giscus Comments Section (Compact) */
 .comments-section {
-  margin-top: 36px;
-  padding-top: 22px;
+  margin-top: 20px;
+  padding-top: 14px;
   border-top: 1px solid var(--border);
 }
 
@@ -1591,24 +1591,24 @@ button {
   align-items: baseline;
   justify-content: space-between;
   gap: 12px;
-  margin-bottom: 16px;
+  margin-bottom: 6px;
 }
 
 .comments-title {
   font-family: var(--font-serif);
-  font-size: 1.05rem;
+  font-size: 0.98rem;
   font-weight: 600;
   color: var(--text);
 }
 
 .comments-hint {
   font-family: var(--font-sans);
-  font-size: 0.76rem;
+  font-size: 0.74rem;
   color: var(--text-muted);
 }
 
 .comments-placeholder {
-  padding: 16px;
+  padding: 14px 16px;
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);
   background: var(--surface);

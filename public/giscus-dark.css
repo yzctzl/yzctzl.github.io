@@ -1,0 +1,8 @@
+@import url('https://giscus.app/themes/transparent_dark.css');
+
+main {
+  --color-canvas-subtle: #141415;
+  --color-canvas-inset: #141415;
+  --color-border-default: #2e2e32;
+  --color-border-muted: #242426;
+}

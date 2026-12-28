@@ -37,8 +37,14 @@ const isConfigured = Boolean(giscus.enabled && giscus.repo && giscus.repoId && g
     const container = document.getElementById('giscus-container');
     if (!container) return;
 
-    const getGiscusTheme = () =>
-      document.documentElement.dataset.theme === 'dark' ? 'noborder_dark' : 'noborder_light';
+    const isHttps = window.location.protocol === 'https:';
+    const getGiscusTheme = () => {
+      const dark = document.documentElement.dataset.theme === 'dark';
+      if (isHttps) {
+        return new URL(dark ? '/giscus-dark.css' : '/giscus-light.css', window.location.origin).href;
+      }
+      return dark ? 'transparent_dark' : 'light';
+    };
 
     const script = document.createElement('script');
     script.src = 'https://giscus.app/client.js';

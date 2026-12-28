@@ -1,0 +1,178 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Toc from '../../components/Toc.astro';
+import PostEnhancer from '../../components/PostEnhancer.astro';
+import MermaidLoader from '../../components/MermaidLoader.astro';
+import Comments from '../../components/Comments.astro';
+import {
+  getAllPosts,
+  renderMarkdownPost,
+  formatDateISO,
+  type UnifiedPost,
+  type PostHeading,
+} from '../../lib/posts';
+
+export async function getStaticPaths() {
+  const posts = await getAllPosts();
+  return posts.map((post, idx) => ({
+    params: { slug: post.slug },
+    props: {
+      post,
+      prevPost: idx < posts.length - 1 ? posts[idx + 1] : null,
+      nextPost: idx > 0 ? posts[idx - 1] : null,
+    },
+  }));
+}
+
+interface Props {
+  post: UnifiedPost;
+  prevPost: UnifiedPost | null;
+  nextPost: UnifiedPost | null;
+}
+
+const { post, prevPost, nextPost } = Astro.props;
+
+let Content: Awaited<ReturnType<typeof renderMarkdownPost>>['Content'] | null = null;
+let headings: PostHeading[] = [];
+let hasMermaid = false;
+
+if (post.kind === 'markdown' && post.entry) {
+  const rendered = await renderMarkdownPost(post.entry);
+  Content = rendered.Content;
+  headings = rendered.headings;
+  hasMermaid = /```mermaid\b/i.test(post.entry.body || '');
+} else if (post.kind === 'typst' && post.typst) {
+  headings = post.typst.headings || [];
+}
+
+const hasToc = headings.filter((h) => h.depth >= 2 && h.depth <= 4).length >= 2;
+---
+
+<BaseLayout title={post.title} description={post.description} showProgress={true}>
+  {hasToc && <Toc headings={headings} />}
+
+  <div class="post-shell">
+    <article class="post-article" data-pagefind-body>
+      <header class="post-header">
+        <h1 class="post-title" data-pagefind-meta="title">{post.title}</h1>
+
+        <div class="post-meta-bar">
+          <time datetime={post.date.toISOString()}>{formatDateISO(post.date)}</time>
+          {
+            post.updated && formatDateISO(post.updated) !== formatDateISO(post.date) && (
+              <span>更新 {formatDateISO(post.updated)}</span>
+            )
+          }
+          <span>约 {post.wordCount.toLocaleString('en-US')} 字</span>
+          <span>{post.readingTime} 分钟阅读</span>
+          {post.kind === 'typst' && <span>Typst</span>}
+        </div>
+
+        {
+          post.tags.length > 0 && (
+            <div class="post-tags">
+              {post.tags.map((tag) => (
+                <a class="post-tag" href={`/tags/${encodeURIComponent(tag)}/`}>
+                  #{tag}
+                </a>
+              ))}
+            </div>
+          )
+        }
+
+        {
+          post.kind === 'typst' && post.typst && (
+            <div class="typst-bar" data-pagefind-ignore>
+              <div class="typst-bar-info">
+                <span>
+                  {post.typst.mode === 'html'
+                    ? '由 Typst 自动编译为响应式正文与原版 PDF'
+                    : post.typst.mode === 'svg'
+                      ? '矢量排版模式（保留 Typst 原始精确版面）'
+                      : 'PDF 预览模式（保留 Typst 原始精确版面）'}
+                </span>
+              </div>
+              <div class="typst-bar-actions">
+                {post.typst.mode === 'svg' && (
+                  <button type="button" class="btn-outline" data-typst-invert-toggle>
+                    夜间反色：开
+                  </button>
+                )}
+                {post.typst.pdfUrl && (
+                  <a class="btn-outline" href={post.typst.pdfUrl} download>
+                    下载原版 PDF ↓
+                  </a>
+                )}
+              </div>
+            </div>
+          )
+        }
+      </header>
+
+      <div class="prose">
+        {post.kind === 'markdown' && Content && <Content />}
+
+        {
+          post.kind === 'typst' && post.typst && post.typst.mode === 'html' && (
+            <div class="typst-content" set:html={post.typst.html || ''} />
+          )
+        }
+
+        {
+          post.kind === 'typst' && post.typst && post.typst.mode === 'svg' && (
+            <div class="typst-svg-pages" data-adapt-dark="true">
+              {(post.typst.svgPages || []).map((src, i) => (
+                <div class="typst-svg-page">
+                  <img src={src} alt={`${post.title} — 第 ${i + 1} 页`} loading={i === 0 ? 'eager' : 'lazy'} />
+                </div>
+              ))}
+            </div>
+          )
+        }
+
+        {
+          post.kind === 'typst' && post.typst && post.typst.mode === 'pdf' && post.typst.pdfUrl && (
+            <object
+              class="typst-pdf-frame"
+              data={post.typst.pdfUrl}
+              type="application/pdf"
+              aria-label={`${post.title} PDF`}
+            >
+              <p>
+                当前浏览器不支持内嵌 PDF 预览，请直接
+                <a href={post.typst.pdfUrl} download>下载原版 PDF</a>。
+              </p>
+            </object>
+          )
+        }
+      </div>
+
+      {
+        (prevPost || nextPost) && (
+          <nav class="post-nav" aria-label="相邻文章" data-pagefind-ignore>
+            {prevPost ? (
+              <a class="post-nav-item prev" href={`/posts/${prevPost.slug}/`}>
+                <span class="post-nav-label">← 较早一篇</span>
+                <span class="post-nav-title">{prevPost.title}</span>
+              </a>
+            ) : (
+              <div />
+            )}
+            {nextPost ? (
+              <a class="post-nav-item next" href={`/posts/${nextPost.slug}/`}>
+                <span class="post-nav-label">较新一篇 →</span>
+                <span class="post-nav-title">{nextPost.title}</span>
+              </a>
+            ) : (
+              <div />
+            )}
+          </nav>
+        )
+      }
+      <Comments />
+    </article>
+  </div>
+
+  <PostEnhancer />
+  {hasMermaid && <MermaidLoader />}
+</BaseLayout>

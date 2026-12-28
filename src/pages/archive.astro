@@ -1,0 +1,54 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { getAllPosts, formatMonthDay } from '../lib/posts';
+
+const posts = await getAllPosts();
+const grouped = new Map<number, typeof posts>();
+for (const post of posts) {
+  const year = post.date.getFullYear();
+  const arr = grouped.get(year) || [];
+  arr.push(post);
+  grouped.set(year, arr);
+}
+const years = Array.from(grouped.keys()).sort((a, b) => b - a);
+---
+
+<BaseLayout title="归档" description="按年份分组的全部文章索引">
+  <div class="container">
+    <header class="page-header">
+      <h1 class="page-title">归档</h1>
+      <p class="page-desc">
+        共收录 {posts.length} 篇文章，横跨 {years[years.length - 1] ?? ''}–{years[0] ?? ''} 年。
+      </p>
+    </header>
+
+    {
+      years.map((year) => {
+        const list = grouped.get(year) || [];
+        return (
+          <section class="year-group" aria-labelledby={`year-${year}`}>
+            <h2 class="year-heading" id={`year-${year}`}>
+              <span>{year}</span>
+              <span class="year-count">({list.length})</span>
+            </h2>
+            <ul class="archive-list">
+              {list.map((post) => (
+                <li class="archive-item">
+                  <a class="archive-link" href={`/posts/${post.slug}/`}>
+                    <time class="archive-date" datetime={post.date.toISOString()}>
+                      {formatMonthDay(post.date)}
+                    </time>
+                    <span class="archive-title">{post.title}</span>
+                    <span class="archive-meta">
+                      {post.kind === 'typst' ? 'Typst' : `${post.readingTime} min`}
+                    </span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </section>
+        );
+      })
+    }
+  </div>
+</BaseLayout>

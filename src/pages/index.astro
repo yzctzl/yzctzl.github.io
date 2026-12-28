@@ -1,0 +1,62 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE } from '../site.config';
+import { getAllPosts, formatDateISO } from '../lib/posts';
+
+const posts = await getAllPosts();
+---
+
+<BaseLayout>
+  <div class="container">
+    <section class="hero">
+      <div class="hero-top">
+        <h1 class="hero-title">{SITE.title}</h1>
+        <span class="hero-subtitle">{SITE.tagline}</span>
+      </div>
+      <p class="hero-bio">{SITE.bio}</p>
+      <div class="hero-meta">
+        <span>共 {posts.length} 篇文章</span>
+        <a href={SITE.company.url} target="_blank" rel="noopener noreferrer">
+          {SITE.company.name} ↗
+        </a>
+        <a href={SITE.github} target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+        <a href="/rss.xml">RSS</a>
+      </div>
+    </section>
+
+    <section aria-label="最新文章">
+      <div class="section-heading">
+        <span>文章列表</span>
+        <a href="/archive/">按年份归档 →</a>
+      </div>
+
+      <ul class="post-list">
+        {
+          posts.map((post) => (
+            <li class="post-row">
+              <a class="post-row-link" href={`/posts/${post.slug}/`}>
+                <time class="post-row-date" datetime={formatDateISO(post.date)}>
+                  {formatDateISO(post.date)}
+                </time>
+                <div class="post-row-main">
+                  <div class="post-row-title-line">
+                    <span class="post-row-title">{post.title}</span>
+                    {post.kind === 'typst' && <span class="post-badge">Typst</span>}
+                  </div>
+                  {post.description && <p class="post-row-desc">{post.description}</p>}
+                  {post.tags.length > 0 && (
+                    <div class="post-row-tags">
+                      {post.tags.slice(0, 5).map((tag) => (
+                        <span>#{tag}</span>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+  </div>
+</BaseLayout>

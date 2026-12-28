@@ -1,0 +1,31 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getAllPosts, getTagMap } from '../../lib/posts';
+
+const posts = await getAllPosts();
+const tagMap = getTagMap(posts);
+const sortedTags = Array.from(tagMap.entries()).sort((a, b) => {
+  if (b[1].length !== a[1].length) return b[1].length - a[1].length;
+  return a[0].localeCompare(b[0], 'zh-CN');
+});
+---
+
+<BaseLayout title="标签" description="按主题标签索引的全部文章">
+  <div class="container">
+    <header class="page-header">
+      <h1 class="page-title">标签</h1>
+      <p class="page-desc">共 {sortedTags.length} 个标签，按文章数量降序排列。</p>
+    </header>
+
+    <div class="tag-grid">
+      {
+        sortedTags.map(([tag, list]) => (
+          <a class="tag-pill" href={`/tags/${encodeURIComponent(tag)}/`}>
+            <span>#{tag}</span>
+            <span class="tag-pill-count">{list.length}</span>
+          </a>
+        ))
+      }
+    </div>
+  </div>
+</BaseLayout>

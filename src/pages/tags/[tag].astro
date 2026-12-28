@@ -1,0 +1,47 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getAllPosts, getTagMap, formatDateISO } from '../../lib/posts';
+
+export async function getStaticPaths() {
+  const posts = await getAllPosts();
+  const tagMap = getTagMap(posts);
+  return Array.from(tagMap.entries()).map(([tag, taggedPosts]) => ({
+    params: { tag },
+    props: { tag, posts: taggedPosts },
+  }));
+}
+
+const { tag, posts } = Astro.props;
+---
+
+<BaseLayout title={`#${tag}`} description={`标签 #${tag} 下的全部文章`}>
+  <div class="container">
+    <header class="page-header">
+      <h1 class="page-title">#{tag}</h1>
+      <p class="page-desc">
+        共 {posts.length} 篇文章 · <a href="/tags/" style="text-decoration: underline;">全部标签</a>
+      </p>
+    </header>
+
+    <ul class="post-list">
+      {
+        posts.map((post) => (
+          <li class="post-row">
+            <a class="post-row-link" href={`/posts/${post.slug}/`}>
+              <time class="post-row-date" datetime={formatDateISO(post.date)}>
+                {formatDateISO(post.date)}
+              </time>
+              <div class="post-row-main">
+                <div class="post-row-title-line">
+                  <span class="post-row-title">{post.title}</span>
+                  {post.kind === 'typst' && <span class="post-badge">Typst</span>}
+                </div>
+                {post.description && <p class="post-row-desc">{post.description}</p>}
+              </div>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</BaseLayout>

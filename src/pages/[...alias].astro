@@ -1,0 +1,77 @@
+---
+import { getAllPosts } from '../lib/posts';
+import { SITE } from '../site.config';
+
+export async function getStaticPaths() {
+  const posts = await getAllPosts();
+  const reserved = new Set(['', 'archive', 'tags', 'labs', '404', 'rss.xml', 'sitemap-index.xml']);
+  const seen = new Set<string>();
+  const paths: Array<{ params: { alias: string }; props: { target: string; title: string } }> = [];
+
+  for (const post of posts) {
+    for (const rawAlias of post.aliases) {
+      const cleaned = rawAlias.replace(/^\/+|\/+$/g, '');
+      if (!cleaned || reserved.has(cleaned) || cleaned.startsWith('posts/') || seen.has(cleaned)) {
+        continue;
+      }
+      seen.add(cleaned);
+      paths.push({
+        params: { alias: cleaned },
+        props: {
+          target: `/posts/${post.slug}/`,
+          title: post.title,
+        },
+      });
+    }
+  }
+
+  return paths;
+}
+
+interface Props {
+  target: string;
+  title: string;
+}
+
+const { target, title } = Astro.props;
+const absoluteTarget = new URL(target, SITE.site).toString();
+---
+
+<!doctype html>
+<html lang="zh-CN" data-pagefind-ignore>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="robots" content="noindex" />
+    <title>正在跳转至 {title} · {SITE.title}</title>
+    <link rel="canonical" href={absoluteTarget} />
+    <meta http-equiv="refresh" content={`0;url=${target}`} />
+    <script is:inline define:vars={{ target }}>
+      window.location.replace(target);
+    </script>
+    <style>
+      body {
+        font-family: -apple-system, BlinkMacSystemFont, 'Inter', sans-serif;
+        max-width: 520px;
+        margin: 18vh auto;
+        padding: 0 24px;
+        color: #111;
+        background: #fff;
+        line-height: 1.6;
+      }
+      @media (prefers-color-scheme: dark) {
+        body {
+          color: #ededef;
+          background: #0a0a0a;
+        }
+      }
+      a {
+        color: inherit;
+      }
+    </style>
+  </head>
+  <body>
+    <p>
+      文章已迁移至新地址：<a href={target}>{title}</a>
+    </p>
+  </body>
+</html>

@@ -1,0 +1,41 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE } from '../site.config';
+---
+
+<BaseLayout title="Labs" description="显式登记的独立交互单页与实验项目">
+  <div class="container">
+    <header class="page-header">
+      <h1 class="page-title">Labs</h1>
+      <p class="page-desc">
+        独立单页实验区。仅展示在 <code>src/site.config.ts</code> 中显式登记的页面；未登记的 <code>standalone/</code> 页面保持直链私密访问。
+      </p>
+    </header>
+
+    {
+      SITE.labs.length === 0 ? (
+        <p style="color: var(--text-muted); font-size: 0.92rem;">
+          暂无公开登记的实验页。放入 <code>standalone/&lt;name&gt;.html</code> 的页面仍可通过
+          <code>/&lt;name&gt;/</code> 直链访问。
+        </p>
+      ) : (
+        <ul class="post-list">
+          {SITE.labs.map((item) => (
+            <li class="post-row">
+              <a class="post-row-link" href={`/${item.slug.replace(/^\/+|\/+$/g, '')}/`}>
+                <span class="post-row-date">{item.date || 'LAB'}</span>
+                <div class="post-row-main">
+                  <div class="post-row-title-line">
+                    <span class="post-row-title">{item.title} ↗</span>
+                    {item.tag && <span class="post-badge">{item.tag}</span>}
+                  </div>
+                  <p class="post-row-desc">{item.description}</p>
+                </div>
+              </a>
+            </li>
+          ))}
+        </ul>
+      )
+    }
+  </div>
+</BaseLayout>

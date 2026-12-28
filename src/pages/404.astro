@@ -1,0 +1,16 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout title="404">
+  <div class="container" style="padding-top: 12vh; padding-bottom: 16vh;">
+    <p style="font-family: var(--font-mono); font-size: 0.85rem; color: var(--text-muted); margin: 0 0 8px;">
+      404 · NOT FOUND
+    </p>
+    <h1 class="page-title" style="margin-bottom: 12px;">页面不存在</h1>
+    <p class="page-desc" style="margin-bottom: 24px;">
+      该链接可能已移动，或尚未发布。可以返回首页或按 <code>⌘K</code> 检索全部文章。
+    </p>
+    <a class="btn-outline" href="/">← 返回首页</a>
+  </div>
+</BaseLayout>

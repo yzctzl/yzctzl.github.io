@@ -1,0 +1,103 @@
+---
+/**
+ * Only mounted on pages that actually contain Mermaid diagrams.
+ * Dynamically imports Mermaid so pages without diagrams ship ZERO Mermaid JS.
+ * Caches raw Mermaid text in a WeakMap so light/dark re-renders never break on quotes or arrows.
+ */
+---
+
+<script>
+  const sourceCache = new WeakMap<HTMLElement, string>();
+
+  async function renderMermaidDiagrams() {
+    const blocks = Array.from(
+      document.querySelectorAll<HTMLElement>('[data-mermaid-block] pre.mermaid')
+    );
+    if (!blocks.length) return;
+
+    const { default: mermaid } = await import('mermaid');
+    const isDark = document.documentElement.dataset.theme === 'dark';
+
+    mermaid.initialize({
+      startOnLoad: false,
+      securityLevel: 'loose',
+      theme: 'base',
+      fontFamily:
+        "'Inter Variable', 'Inter', 'PingFang SC', 'Noto Sans SC', -apple-system, sans-serif",
+      themeVariables: isDark
+        ? {
+            darkMode: true,
+            background: '#141415',
+            primaryColor: '#1c1c1f',
+            primaryTextColor: '#ededef',
+            primaryBorderColor: '#4a4a52',
+            lineColor: '#9e9ea6',
+            secondaryColor: '#141415',
+            tertiaryColor: '#0a0a0a',
+            edgeLabelBackground: '#141415',
+            clusterBkg: '#111113',
+            clusterBorder: '#36363c',
+            noteBkgColor: '#1c1c1f',
+            noteTextColor: '#ededef',
+            noteBorderColor: '#3a3a40',
+            actorBkg: '#1c1c1f',
+            actorBorder: '#4a4a52',
+            actorTextColor: '#ededef',
+            signalColor: '#9e9ea6',
+            signalTextColor: '#ededef',
+          }
+        : {
+            darkMode: false,
+            background: '#f6f6f7',
+            primaryColor: '#ffffff',
+            primaryTextColor: '#111111',
+            primaryBorderColor: '#111111',
+            lineColor: '#525256',
+            secondaryColor: '#f6f6f7',
+            tertiaryColor: '#ffffff',
+            edgeLabelBackground: '#ffffff',
+            clusterBkg: '#ffffff',
+            clusterBorder: '#c8c8ce',
+            noteBkgColor: '#ffffff',
+            noteTextColor: '#111111',
+            noteBorderColor: '#c8c8ce',
+            actorBkg: '#ffffff',
+            actorBorder: '#111111',
+            actorTextColor: '#111111',
+            signalColor: '#525256',
+            signalTextColor: '#111111',
+          },
+    });
+
+    for (let i = 0; i < blocks.length; i++) {
+      const el = blocks[i];
+      if (!sourceCache.has(el)) {
+        sourceCache.set(el, (el.textContent || '').trim());
+      }
+      const source = sourceCache.get(el) || '';
+      if (!source) continue;
+
+      try {
+        const id = `mermaid-svg-${i}-${Date.now()}`;
+        const { svg } = await mermaid.render(id, source);
+        const container = el.parentElement;
+        if (!container) continue;
+        el.style.display = 'none';
+        const prevSvg = container.querySelector('.mermaid-svg-wrap');
+        if (prevSvg) prevSvg.remove();
+        const wrap = document.createElement('div');
+        wrap.className = 'mermaid-svg-wrap';
+        wrap.innerHTML = svg;
+        container.appendChild(wrap);
+      } catch (err) {
+        el.style.display = 'block';
+        console.error('Mermaid render failed:', err);
+      }
+    }
+  }
+
+  renderMermaidDiagrams();
+  window.addEventListener('theme-change', () => {
+    renderMermaidDiagrams();
+  });
+</script>

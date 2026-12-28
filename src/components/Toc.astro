@@ -1,0 +1,177 @@
+---
+import type { PostHeading } from '../lib/posts';
+
+interface Props {
+  headings: PostHeading[];
+}
+
+const { headings } = Astro.props;
+
+const validHeadings = headings.filter((h) => h.depth >= 2 && h.depth <= 5);
+const minDepth = validHeadings.length > 0 ? Math.min(...validHeadings.map((h) => h.depth)) : 2;
+const trackMaxDepth = Math.min(minDepth + 2, 5);
+const dropdownMaxDepth = Math.min(minDepth + 1, 4);
+
+interface Crumb {
+  num: string;
+  text: string;
+  slug: string;
+}
+
+interface TrackedItem {
+  num: string;
+  slug: string;
+  text: string;
+  level: number; // 0 = primary, 1 = secondary, 2 = tertiary
+  trail: Crumb[];
+  dropdownSlug: string;
+}
+
+const pad2 = (n: number) => String(n).padStart(2, '0');
+
+let c0 = 0;
+let c1 = 0;
+let c2 = 0;
+let cur0: Crumb | null = null;
+let cur1: Crumb | null = null;
+
+const tracked: TrackedItem[] = [];
+
+for (const h of validHeadings) {
+  if (h.depth < minDepth || h.depth > trackMaxDepth) continue;
+  const level = h.depth - minDepth;
+
+  if (level === 0) {
+    c0 += 1;
+    c1 = 0;
+    c2 = 0;
+    const num = pad2(c0);
+    cur0 = { num, text: h.text, slug: h.slug };
+    cur1 = null;
+    tracked.push({
+      num,
+      slug: h.slug,
+      text: h.text,
+      level: 0,
+      trail: [cur0],
+      dropdownSlug: h.slug,
+    });
+  } else if (level === 1) {
+    if (c0 === 0) {
+      c0 = 1;
+      cur0 = null;
+    }
+    c1 += 1;
+    c2 = 0;
+    const num = `${pad2(c0)}.${pad2(c1)}`;
+    cur1 = { num, text: h.text, slug: h.slug };
+    const trail = cur0 ? [cur0, cur1] : [cur1];
+    tracked.push({
+      num,
+      slug: h.slug,
+      text: h.text,
+      level: 1,
+      trail,
+      dropdownSlug: h.slug,
+    });
+  } else {
+    if (c0 === 0) c0 = 1;
+    if (c1 === 0) c1 = 1;
+    c2 += 1;
+    const num = `${pad2(c0)}.${pad2(c1)}.${pad2(c2)}`;
+    const leaf: Crumb = { num, text: h.text, slug: h.slug };
+    const trail = [cur0, cur1, leaf].filter(Boolean) as Crumb[];
+    tracked.push({
+      num,
+      slug: h.slug,
+      text: h.text,
+      level: 2,
+      trail,
+      dropdownSlug: cur1?.slug || cur0?.slug || h.slug,
+    });
+  }
+}
+
+const dropdownItems = tracked.filter((item) => item.level <= dropdownMaxDepth - minDepth);
+const firstItem = tracked[0];
+---
+
+{
+  dropdownItems.length >= 2 && firstItem && (
+    <div class="toc-bar" id="toc-bar" data-toc-bar data-pagefind-ignore>
+      <button
+        type="button"
+        class="toc-trigger"
+        id="toc-trigger"
+        aria-expanded="false"
+        aria-controls="toc-dropdown"
+      >
+        <span class="toc-bar-inner">
+          <span class="toc-breadcrumb" id="toc-breadcrumb">
+            {firstItem.trail.map((crumb, i) => (
+              <>
+                {i > 0 && (
+                  <span class="toc-sep" aria-hidden="true">
+                    <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="m9 18 6-6-6-6" />
+                    </svg>
+                  </span>
+                )}
+                <span class:list={['toc-crumb', { 'is-leaf': i === firstItem.trail.length - 1 }]}>
+                  <span class="toc-num">{crumb.num}</span>
+                  <span class="toc-crumb-title">{crumb.text}</span>
+                </span>
+              </>
+            ))}
+          </span>
+
+          <svg
+            class="toc-chevron"
+            width="14"
+            height="14"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="m6 9 6 6 6-6" />
+          </svg>
+        </span>
+      </button>
+
+      <nav class="toc-dropdown" id="toc-dropdown" aria-label="文章目录" hidden>
+        <ul class="toc-dropdown-list" id="toc-list">
+          {dropdownItems.map((item, idx) => (
+            <li class:list={['toc-dropdown-item', { 'is-sub': item.level > 0 }]}>
+              <a
+                class:list={['toc-dropdown-link', { active: idx === 0 }]}
+                href={`#${item.slug}`}
+                data-toc-slug={item.slug}
+              >
+                <span class="toc-bar-inner toc-row-inner">
+                  <span class="toc-num">{item.num}</span>
+                  <span class="toc-item-title">{item.text}</span>
+                </span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+
+      <script
+        type="application/json"
+        id="toc-trail-data"
+        set:html={JSON.stringify(
+          tracked.map((t) => ({
+            slug: t.slug,
+            dropdownSlug: t.dropdownSlug,
+            trail: t.trail,
+          }))
+        )}
+      />
+    </div>
+  )
+}

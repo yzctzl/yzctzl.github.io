@@ -1,0 +1,162 @@
+<div class="search-backdrop" id="search-modal" role="dialog" aria-modal="true" aria-label="站内全文搜索">
+  <div class="search-dialog">
+    <div class="search-input-row">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="color: var(--text-muted); flex-shrink: 0;">
+        <circle cx="11" cy="11" r="7" />
+        <path d="m20 20-3.5-3.5" />
+      </svg>
+      <input
+        type="search"
+        id="search-input"
+        class="search-input"
+        placeholder="搜索文章标题、正文、代码片段…"
+        autocomplete="off"
+        spellcheck="false"
+      />
+      <button type="button" class="kbd-hint" id="search-close-btn" aria-label="关闭搜索">ESC</button>
+    </div>
+
+    <div class="search-results" id="search-results">
+      <div class="search-status">输入关键词开始检索（支持中文与英文分词）</div>
+    </div>
+
+    <div class="search-footer">
+      <span>↑↓ 选择 · Enter 打开 · Esc 关闭</span>
+      <span>Pagefind</span>
+    </div>
+  </div>
+</div>
+
+<script is:inline>
+  (() => {
+    const modal = document.getElementById('search-modal');
+    const input = document.getElementById('search-input');
+    const resultsEl = document.getElementById('search-results');
+    const closeBtn = document.getElementById('search-close-btn');
+    if (!modal || !input || !resultsEl) return;
+
+    let pagefind = null;
+    let loadFailed = false;
+    let selectedIdx = -1;
+    let debounceTimer = null;
+
+    async function ensurePagefind() {
+      if (pagefind) return pagefind;
+      if (loadFailed) return null;
+      try {
+        const pfPath = '/pagefind/pagefind.js';
+        pagefind = await import(pfPath);
+        await pagefind.init();
+        return pagefind;
+      } catch {
+        loadFailed = true;
+        return null;
+      }
+    }
+
+    function openModal() {
+      modal.classList.add('open');
+      document.body.style.overflow = 'hidden';
+      input.focus();
+      input.select();
+      ensurePagefind();
+    }
+
+    function closeModal() {
+      modal.classList.remove('open');
+      document.body.style.overflow = '';
+    }
+
+    function updateSelection() {
+      const items = resultsEl.querySelectorAll('.search-result-item');
+      items.forEach((el, idx) => {
+        el.classList.toggle('selected', idx === selectedIdx);
+        if (idx === selectedIdx) el.scrollIntoView({ block: 'nearest' });
+      });
+    }
+
+    async function runSearch(query) {
+      const q = query.trim();
+      selectedIdx = -1;
+      if (!q) {
+        resultsEl.innerHTML =
+          '<div class="search-status">输入关键词开始检索（支持中文与英文分词）</div>';
+        return;
+      }
+
+      const pf = await ensurePagefind();
+      if (!pf) {
+        resultsEl.innerHTML =
+          '<div class="search-status">搜索索引尚未构建（开发模式请先运行 <code>bun run build</code> 后用 <code>bun run preview</code> 体验全文检索）</div>';
+        return;
+      }
+
+      const search = await pf.search(q);
+      if (!search.results.length) {
+        resultsEl.innerHTML = '<div class="search-status">未找到匹配的文章</div>';
+        return;
+      }
+
+      const top = await Promise.all(search.results.slice(0, 12).map((r) => r.data()));
+      resultsEl.innerHTML = top
+        .map((item, idx) => {
+          const title = (item.meta && item.meta.title) || item.url;
+          const excerpt = item.excerpt || '';
+          return `<a class="search-result-item${idx === 0 ? ' selected' : ''}" href="${item.url}">
+            <div class="search-result-title">${title}</div>
+            <div class="search-result-excerpt">${excerpt}</div>
+          </a>`;
+        })
+        .join('');
+      selectedIdx = 0;
+    }
+
+    document.addEventListener('click', (e) => {
+      if (e.target.closest('[data-open-search]')) {
+        openModal();
+      } else if (e.target === modal) {
+        closeModal();
+      }
+    });
+
+    closeBtn?.addEventListener('click', closeModal);
+
+    document.addEventListener('keydown', (e) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        if (modal.classList.contains('open')) closeModal();
+        else openModal();
+        return;
+      }
+      if (!modal.classList.contains('open')) return;
+
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        closeModal();
+      } else if (e.key === 'ArrowDown') {
+        const items = resultsEl.querySelectorAll('.search-result-item');
+        if (!items.length) return;
+        e.preventDefault();
+        selectedIdx = (selectedIdx + 1) % items.length;
+        updateSelection();
+      } else if (e.key === 'ArrowUp') {
+        const items = resultsEl.querySelectorAll('.search-result-item');
+        if (!items.length) return;
+        e.preventDefault();
+        selectedIdx = (selectedIdx - 1 + items.length) % items.length;
+        updateSelection();
+      } else if (e.key === 'Enter') {
+        const items = resultsEl.querySelectorAll('.search-result-item');
+        if (selectedIdx >= 0 && items[selectedIdx]) {
+          e.preventDefault();
+          window.location.href = items[selectedIdx].getAttribute('href');
+        }
+      }
+    });
+
+    input.addEventListener('input', () => {
+      clearTimeout(debounceTimer);
+      debounceTimer = setTimeout(() => runSearch(input.value), 120);
+    });
+  })();
+</script>

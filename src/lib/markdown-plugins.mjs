@@ -1,0 +1,234 @@
+import { visit } from 'unist-util-visit';
+
+function escapeHtml(str) {
+  return String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+/**
+ * Remark plugin: convert ```mermaid code fences into raw HTML containers
+ * BEFORE Shiki runs, preserving exact source text for light/dark re-renders.
+ */
+export function remarkMermaid() {
+  return (tree) => {
+    visit(tree, 'code', (node, index, parent) => {
+      if (!parent || typeof index !== 'number') return;
+      if ((node.lang || '').toLowerCase() !== 'mermaid') return;
+      const src = node.value || '';
+      parent.children[index] = {
+        type: 'html',
+        value: `<div class="mermaid-block" data-mermaid-block><pre class="mermaid">${escapeHtml(src)}</pre></div>`,
+      };
+    });
+  };
+}
+
+/**
+ * Remark plugin: for bare Markdown files with no frontmatter title,
+ * strip the very first leading H1 heading because our layout already
+ * promotes it to the page <h1 class="post-title">.
+ */
+export function remarkStripBareH1() {
+  return (tree, file) => {
+    const fm = file?.data?.astro?.frontmatter;
+    if (fm && fm.title) return;
+    if (!tree.children || tree.children.length === 0) return;
+    const first = tree.children[0];
+    if (first && first.type === 'heading' && first.depth === 1) {
+      tree.children.shift();
+    }
+  };
+}
+
+/**
+ * Remark plugin: restore accidental currency spans parsed as inlineMath
+ * (e.g. "$24 或预算 $120") back to literal text following Pandoc's rules:
+ * - inline math cannot start or end with whitespace
+ * - closing `$` immediately followed by a digit (e.g. `$120`) indicates currency
+ * - raw CJK prose outside `\text{...}` / `\mathrm{...}` indicates prose between two `$`
+ */
+export function remarkCurrencyGuard() {
+  return (tree) => {
+    visit(tree, 'inlineMath', (node, index, parent) => {
+      if (!parent || typeof index !== 'number') return;
+      const val = node.value || '';
+      const next = parent.children[index + 1];
+      const nextStartsWithDigit =
+        next && next.type === 'text' && /^\d/.test(next.value || '');
+      const hasOuterWhitespace = /^\s|\s$/.test(val);
+      const strippedLatexText = val.replace(/\\(?:text|mathrm|mathbf|operatorname)\s*\{[^}]*\}/g, '');
+      const hasBareCjk = /[\u4e00-\u9fff]/.test(strippedLatexText);
+
+      if (hasOuterWhitespace || hasBareCjk || (nextStartsWithDigit && /^\d/.test(val))) {
+        parent.children[index] = {
+          type: 'text',
+          value: `$${val}$`,
+        };
+      }
+    });
+  };
+}
+
+/**
+ * Rehype plugin: wrap every <table> in <div class="table-wrap"> for
+ * smooth horizontal scrolling on narrow viewports.
+ */
+export function rehypeTableWrap() {
+  return (tree) => {
+    visit(tree, 'element', (node, index, parent) => {
+      if (!parent || typeof index !== 'number') return;
+      if (node.tagName !== 'table') return;
+      if (parent.type === 'element' && parent.properties?.className?.includes?.('table-wrap')) {
+        return;
+      }
+      parent.children[index] = {
+        type: 'element',
+        tagName: 'div',
+        properties: { className: ['table-wrap'] },
+        children: [node],
+      };
+    });
+  };
+}
+
+/**
+ * Rehype plugin: open external links in new tab safely.
+ */
+export function rehypeExternalLinks() {
+  return (tree) => {
+    visit(tree, 'element', (node) => {
+      if (node.tagName !== 'a') return;
+      const href = node.properties?.href;
+      if (typeof href === 'string' && /^https?:\/\//i.test(href)) {
+        node.properties.target = '_blank';
+        node.properties.rel = 'noopener noreferrer';
+      }
+    });
+  };
+}
+
+/**
+ * Parse highlight line specs like `{1,3-5}` or `hl=1,3-5`
+ */
+function parseHighlightLines(metaRaw) {
+  const set = new Set();
+  if (!metaRaw) return set;
+  const match = metaRaw.match(/\{([\d,\s-]+)\}/) || metaRaw.match(/hl=([\d,-]+)/);
+  if (!match) return set;
+  for (const part of match[1].split(',')) {
+    const trimmed = part.trim();
+    if (!trimmed) continue;
+    if (trimmed.includes('-')) {
+      const [start, end] = trimmed.split('-').map((n) => parseInt(n.trim(), 10));
+      if (!Number.isNaN(start) && !Number.isNaN(end)) {
+        for (let i = start; i <= end; i++) set.add(i);
+      }
+    } else {
+      const num = parseInt(trimmed, 10);
+      if (!Number.isNaN(num)) set.add(num);
+    }
+  }
+  return set;
+}
+
+/**
+ * Parse optional title="..." or filename="..." from fenced code block meta.
+ */
+function parseFilename(metaRaw) {
+  if (!metaRaw) return '';
+  const match =
+    metaRaw.match(/(?:title|filename|file)="([^"]+)"/i) ||
+    metaRaw.match(/(?:title|filename|file)='([^']+)'/i) ||
+    metaRaw.match(/(?:title|filename|file)=([^\s{]+)/i);
+  return match ? match[1] : '';
+}
+
+/**
+ * Shiki transformer: adds code block header (language, optional filename, copy button)
+ * and supports line highlighting `{1,3-5}`.
+ */
+export function shikiCodeBlockTransformer() {
+  return {
+    name: 'editorial-code-block',
+    line(node, lineNumber) {
+      const metaRaw = this.options.meta?.__raw || '';
+      const hl = parseHighlightLines(metaRaw);
+      if (hl.has(lineNumber)) {
+        this.addClassToHast(node, 'line-highlighted');
+      }
+    },
+    root(hast) {
+      const pre = hast.children.find((c) => c.type === 'element' && c.tagName === 'pre');
+      if (!pre) return;
+
+      const lang = this.options.lang && this.options.lang !== 'plaintext' ? this.options.lang : 'text';
+      const metaRaw = this.options.meta?.__raw || '';
+      const filename = parseFilename(metaRaw);
+
+      const headerLeft = filename
+        ? {
+            type: 'element',
+            tagName: 'span',
+            properties: { className: ['code-filename'] },
+            children: [{ type: 'text', value: filename }],
+          }
+        : {
+            type: 'element',
+            tagName: 'span',
+            properties: { className: ['code-lang'] },
+            children: [{ type: 'text', value: lang }],
+          };
+
+      const headerRightChildren = [];
+      if (filename && lang !== 'text') {
+        headerRightChildren.push({
+          type: 'element',
+          tagName: 'span',
+          properties: { className: ['code-lang', 'code-lang-muted'] },
+          children: [{ type: 'text', value: lang }],
+        });
+      }
+      headerRightChildren.push({
+        type: 'element',
+        tagName: 'button',
+        properties: {
+          type: 'button',
+          className: ['code-copy-btn'],
+          'aria-label': '复制代码',
+          'data-copy-code': '',
+        },
+        children: [{ type: 'text', value: 'Copy' }],
+      });
+
+      const header = {
+        type: 'element',
+        tagName: 'div',
+        properties: { className: ['code-header'] },
+        children: [
+          headerLeft,
+          {
+            type: 'element',
+            tagName: 'div',
+            properties: { className: ['code-header-right'] },
+            children: headerRightChildren,
+          },
+        ],
+      };
+
+      const wrapper = {
+        type: 'element',
+        tagName: 'div',
+        properties: {
+          className: ['code-block'],
+          'data-lang': lang,
+        },
+        children: [header, pre],
+      };
+
+      hast.children = [wrapper];
+    },
+  };
+}

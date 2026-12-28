@@ -1,0 +1,178 @@
+<script is:inline>
+  (() => {
+    // 1. Reading progress bar (1.5px monochrome top bar)
+    const bar = document.getElementById('reading-progress-bar');
+    if (bar) {
+      let ticking = false;
+      const updateProgress = () => {
+        const doc = document.documentElement;
+        const max = doc.scrollHeight - doc.clientHeight;
+        const pct = max > 0 ? Math.min(100, Math.max(0, (window.scrollY / max) * 100)) : 0;
+        bar.style.width = `${pct.toFixed(2)}%`;
+        ticking = false;
+      };
+      window.addEventListener(
+        'scroll',
+        () => {
+          if (!ticking) {
+            ticking = true;
+            requestAnimationFrame(updateProgress);
+          }
+        },
+        { passive: true }
+      );
+      updateProgress();
+    }
+
+    // 2. Sticky Top Floating Dropdown TOC with Full Breadcrumb Hierarchy
+    const tocBar = document.getElementById('toc-bar');
+    const tocTrigger = document.getElementById('toc-trigger');
+    const tocDropdown = document.getElementById('toc-dropdown');
+    const tocBreadcrumb = document.getElementById('toc-breadcrumb');
+    const tocDataEl = document.getElementById('toc-trail-data');
+    const tocLinks = Array.from(document.querySelectorAll('[data-toc-slug]'));
+
+    if (tocBar && tocTrigger && tocDropdown && tocBreadcrumb && tocDataEl && tocLinks.length > 0) {
+      let trackedItems = [];
+      try {
+        trackedItems = JSON.parse(tocDataEl.textContent || '[]');
+      } catch {
+        trackedItems = [];
+      }
+
+      const bySlug = new Map(trackedItems.map((item) => [item.slug, item]));
+      let lastRenderedSlug = '';
+
+      const escapeHtml = (s) =>
+        String(s)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;');
+
+      const renderBreadcrumb = (item) => {
+        if (!item || item.slug === lastRenderedSlug) return;
+        lastRenderedSlug = item.slug;
+
+        const sepSvg =
+          '<span class="toc-sep" aria-hidden="true"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></span>';
+
+        tocBreadcrumb.innerHTML = item.trail
+          .map((crumb, idx) => {
+            const isLeaf = idx === item.trail.length - 1;
+            const part = `<span class="toc-crumb${isLeaf ? ' is-leaf' : ''}"><span class="toc-num">${escapeHtml(crumb.num)}</span><span class="toc-crumb-title">${escapeHtml(crumb.text)}</span></span>`;
+            return idx > 0 ? sepSvg + part : part;
+          })
+          .join('');
+
+        tocLinks.forEach((a) =>
+          a.classList.toggle('active', a.getAttribute('data-toc-slug') === item.dropdownSlug)
+        );
+      };
+
+      const setOpen = (open) => {
+        tocBar.classList.toggle('is-open', open);
+        tocTrigger.setAttribute('aria-expanded', open ? 'true' : 'false');
+        tocDropdown.hidden = !open;
+      };
+
+      tocTrigger.addEventListener('click', () => {
+        setOpen(!tocBar.classList.contains('is-open'));
+      });
+
+      tocLinks.forEach((link) => {
+        link.addEventListener('click', () => {
+          const slug = link.getAttribute('data-toc-slug') || '';
+          const item = bySlug.get(slug);
+          if (item) renderBreadcrumb(item);
+          setOpen(false);
+        });
+      });
+
+      document.addEventListener('click', (e) => {
+        if (!tocBar.classList.contains('is-open')) return;
+        if (!tocBar.contains(e.target)) setOpen(false);
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && tocBar.classList.contains('is-open')) {
+          setOpen(false);
+          tocTrigger.focus();
+        }
+      });
+
+      // Real-time scroll spy across all tracked heading depths (h2 / h3 / h4)
+      const headingPairs = trackedItems
+        .map((item) => {
+          const el = document.getElementById(item.slug);
+          return el ? { el, item } : null;
+        })
+        .filter(Boolean);
+
+      const syncActive = () => {
+        const offset = 140;
+        let active = headingPairs[0];
+        for (const pair of headingPairs) {
+          if (pair.el.getBoundingClientRect().top <= offset) {
+            active = pair;
+          } else {
+            break;
+          }
+        }
+        if (active) renderBreadcrumb(active.item);
+      };
+
+      let spyTicking = false;
+      window.addEventListener(
+        'scroll',
+        () => {
+          if (!spyTicking) {
+            spyTicking = true;
+            requestAnimationFrame(() => {
+              syncActive();
+              spyTicking = false;
+            });
+          }
+        },
+        { passive: true }
+      );
+      syncActive();
+    }
+
+    // 3. Code block one-click copy
+    document.addEventListener('click', async (e) => {
+      const btn = e.target.closest('[data-copy-code]');
+      if (!btn) return;
+      const block = btn.closest('.code-block');
+      const codeEl = block?.querySelector('pre code');
+      if (!codeEl) return;
+
+      const text = codeEl.textContent || '';
+      try {
+        await navigator.clipboard.writeText(text);
+        const orig = btn.textContent;
+        btn.textContent = 'Copied';
+        btn.classList.add('copied');
+        setTimeout(() => {
+          btn.textContent = orig;
+          btn.classList.remove('copied');
+        }, 1600);
+      } catch {
+        btn.textContent = 'Failed';
+        setTimeout(() => {
+          btn.textContent = 'Copy';
+        }, 1400);
+      }
+    });
+
+    // 4. Typst SVG dark-mode paper adaptation toggle
+    document.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-typst-invert-toggle]');
+      if (!btn) return;
+      const wrap = document.querySelector('.typst-svg-pages');
+      if (!wrap) return;
+      const current = wrap.getAttribute('data-adapt-dark') === 'true';
+      wrap.setAttribute('data-adapt-dark', current ? 'false' : 'true');
+      btn.textContent = current ? '夜间反色：关' : '夜间反色：开';
+    });
+  })();
+</script>

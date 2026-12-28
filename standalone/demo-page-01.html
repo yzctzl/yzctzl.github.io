@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>FLV Tag Header 交互式位域解析器 · Standalone Demo 01</title>
+    <style>
+      :root {
+        --bg: #ffffff;
+        --surface: #f5f5f7;
+        --border: #e2e2e6;
+        --ink: #111111;
+        --muted: #6e6e77;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #0a0a0a;
+          --surface: #141416;
+          --border: #26262a;
+          --ink: #ededef;
+          --muted: #8e8e96;
+        }
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        min-height: 100dvh;
+        font-family: 'Inter', 'PingFang SC', -apple-system, sans-serif;
+        background: var(--bg);
+        color: var(--ink);
+        display: grid;
+        place-items: center;
+        padding: 32px 20px;
+      }
+      main {
+        width: 100%;
+        max-width: 680px;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        padding: 28px;
+        background: var(--bg);
+      }
+      .kicker {
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        font-size: 12px;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--muted);
+        margin-bottom: 8px;
+      }
+      h1 {
+        margin: 0 0 8px;
+        font-size: 22px;
+        letter-spacing: -0.02em;
+      }
+      p.lead {
+        margin: 0 0 22px;
+        color: var(--muted);
+        font-size: 14px;
+        line-height: 1.65;
+      }
+      label {
+        display: block;
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        font-size: 12px;
+        color: var(--muted);
+        margin-bottom: 6px;
+      }
+      input[type='text'] {
+        width: 100%;
+        padding: 11px 14px;
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        font-size: 15px;
+        background: var(--surface);
+        color: var(--ink);
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        outline: none;
+      }
+      input[type='text']:focus {
+        border-color: var(--ink);
+      }
+      .presets {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin: 12px 0 22px;
+      }
+      button {
+        padding: 5px 10px;
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        font-size: 12px;
+        background: transparent;
+        color: var(--ink);
+        border: 1px solid var(--border);
+        border-radius: 4px;
+        cursor: pointer;
+      }
+      button:hover {
+        background: var(--ink);
+        color: var(--bg);
+        border-color: var(--ink);
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+      }
+      .card {
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        padding: 12px 14px;
+        background: var(--surface);
+      }
+      .card .k {
+        font-size: 11px;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        color: var(--muted);
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      }
+      .card .v {
+        margin-top: 4px;
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        font-size: 16px;
+        font-weight: 600;
+      }
+      .error {
+        margin-top: 12px;
+        font-size: 13px;
+        color: var(--muted);
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      }
+      footer {
+        margin-top: 24px;
+        padding-top: 16px;
+        border-top: 1px solid var(--border);
+        display: flex;
+        justify-content: space-between;
+        font-size: 12px;
+        color: var(--muted);
+      }
+      footer a { color: var(--ink); }
+      @media (max-width: 520px) {
+        .grid { grid-template-columns: 1fr; }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <div class="kicker">STANDALONE PAGE · /demo-page-01/</div>
+      <h1>FLV Tag Header 11 字节交互解析器</h1>
+      <p class="lead">
+        这是一个完全独立的单页 HTML（位于 <code>standalone/demo-page-01.html</code>），不受主博客任何布局、脚本或 CSS 干扰，默认不曝光在导航列表中，仅通过直链访问。
+      </p>
+
+      <label for="hex">输入 11 字节十六进制（Hex）</label>
+      <input id="hex" type="text" value="09 00 00 2D 00 00 28 00 00 00 00" spellcheck="false" />
+
+      <div class="presets">
+        <button type="button" data-hex="09 00 00 2D 00 00 28 00 00 00 00">Video Tag (40ms)</button>
+        <button type="button" data-hex="08 00 01 4A 00 03 E8 00 00 00 00">Audio Tag (1000ms)</button>
+        <button type="button" data-hex="12 00 01 F4 00 00 00 00 00 00 00">Script onMetaData</button>
+        <button type="button" data-hex="29 00 04 00 01 02 03 01 00 00 00">Encrypted Video + ExtTS</button>
+      </div>
+
+      <div class="grid" id="out"></div>
+      <div class="error" id="err"></div>
+
+      <footer>
+        <span>Zero framework · Pure HTML/CSS/JS</span>
+        <a href="/">← 返回 Yzctzl 博客</a>
+      </footer>
+    </main>
+
+    <script>
+      const input = document.getElementById('hex');
+      const out = document.getElementById('out');
+      const err = document.getElementById('err');
+      const TYPE_MAP = { 8: 'Audio (0x08)', 9: 'Video (0x09)', 18: 'ScriptData (0x12)' };
+
+      function render() {
+        const clean = input.value.replace(/[^0-9a-fA-F]/g, '');
+        if (clean.length < 22) {
+          out.innerHTML = '';
+          err.textContent = `需要 11 字节（22 个十六进制字符），当前仅 ${clean.length} 个字符。`;
+          return;
+        }
+        err.textContent = '';
+        const b = [];
+        for (let i = 0; i < 11; i++) b.push(parseInt(clean.slice(i * 2, i * 2 + 2), 16));
+
+        const filter = (b[0] >> 5) & 1;
+        const tagType = b[0] & 0x1f;
+        const dataSize = (b[1] << 16) | (b[2] << 8) | b[3];
+        const tsLow = (b[4] << 16) | (b[5] << 8) | b[6];
+        const tsExt = b[7];
+        const timestamp = ((tsExt << 24) >>> 0) + tsLow;
+        const streamId = (b[8] << 16) | (b[9] << 8) | b[10];
+
+        const items = [
+          ['TagType', TYPE_MAP[tagType] || `Unknown (0x${tagType.toString(16)})`],
+          ['Filter (Encrypted)', filter ? '1 (Pre-processed / DRM)' : '0 (Unencrypted)'],
+          ['DataSize', `${dataSize} bytes (0x${dataSize.toString(16).toUpperCase()})`],
+          ['Timestamp (DTS)', `${timestamp} ms (ext=0x${tsExt.toString(16).padStart(2, '0')})`],
+          ['StreamID', `${streamId} ${streamId === 0 ? '(valid)' : '(non-standard)'}`],
+          ['Total Tag Size', `${11 + dataSize} bytes (+ 4B PrevTagSize)`],
+        ];
+
+        out.innerHTML = items
+          .map(([k, v]) => `<div class="card"><div class="k">${k}</div><div class="v">${v}</div></div>`)
+          .join('');
+      }
+
+      input.addEventListener('input', render);
+      document.querySelectorAll('[data-hex]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          input.value = btn.getAttribute('data-hex');
+          render();
+        });
+      });
+      render();
+    </script>
+  </body>
+</html>

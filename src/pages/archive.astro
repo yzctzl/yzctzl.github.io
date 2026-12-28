@@ -5,7 +5,7 @@ import { getAllPosts, formatMonthDay } from '../lib/posts';
 const posts = await getAllPosts();
 const grouped = new Map<number, typeof posts>();
 for (const post of posts) {
-  const year = post.date.getFullYear();
+  const year = post.date.getUTCFullYear();
   const arr = grouped.get(year) || [];
   arr.push(post);
   grouped.set(year, arr);

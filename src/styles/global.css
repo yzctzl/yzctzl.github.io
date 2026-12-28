@@ -306,54 +306,56 @@ button {
    Homepage & Post Index Lists
    ========================================================================== */
 .hero {
+  display: flex;
+  align-items: stretch;
+  justify-content: space-between;
+  gap: 24px;
   padding-bottom: 18px;
   margin-bottom: 18px;
   border-bottom: 1px solid var(--border);
-}
-
-.hero-top {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 8px 16px;
-  margin-bottom: 6px;
 }
 
 .hero-title {
   margin: 0;
   font-family: var(--font-display);
   font-style: normal;
-  font-size: clamp(2.6rem, 4.5vw, 3.35rem);
+  font-size: clamp(2.85rem, 5vw, 3.6rem);
   font-weight: 400;
   letter-spacing: 0.015em;
-  line-height: 1.18;
+  line-height: 1.04;
   color: var(--text);
+  flex-shrink: 0;
 }
 
-.hero-subtitle {
-  font-size: 0.82rem;
-  color: var(--text-muted);
-  font-family: var(--font-mono);
+.hero-aside {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: flex-end;
+  text-align: right;
+  padding: 4px 0 3px;
+  min-width: 0;
 }
 
 .hero-bio {
-  margin: 0 0 10px;
+  margin: 0;
   color: var(--text-secondary);
   font-family: var(--font-serif);
   font-size: 0.98rem;
-  line-height: 1.72;
-  max-width: 78ch;
+  line-height: 1.35;
+  white-space: nowrap;
 }
 
 .hero-meta {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
+  justify-content: flex-end;
   gap: 16px;
   font-family: var(--font-sans);
   font-size: 0.8rem;
+  line-height: 1.35;
   color: var(--text-muted);
+  white-space: nowrap;
 }
 
 .hero-meta a {
@@ -1681,6 +1683,24 @@ button {
    Responsive Adjustments
    ========================================================================== */
 @media (max-width: 640px) {
+  .hero {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+  }
+
+  .hero-aside {
+    align-items: flex-start;
+    text-align: left;
+    gap: 6px;
+    padding: 0;
+  }
+
+  .hero-meta {
+    justify-content: flex-start;
+    flex-wrap: wrap;
+  }
+
   .header-inner,
   .toc-bar-inner {
     padding: 0 16px;

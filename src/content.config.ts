@@ -27,6 +27,8 @@ const posts = defineCollection({
     aliases: stringOrArray,
     slug: z.string().optional(),
     draft: z.boolean().optional().default(false),
+    featured: z.boolean().optional().default(false),
+    home: z.boolean().optional().default(false),
     math: z.boolean().optional(),
   }),
 });

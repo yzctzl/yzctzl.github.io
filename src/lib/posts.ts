@@ -19,6 +19,7 @@ export interface TypstArtifact {
   categories: string[];
   aliases: string[];
   draft?: boolean;
+  featured?: boolean;
   mode: 'html' | 'svg' | 'pdf';
   pdfUrl?: string;
   svgPages?: string[];
@@ -39,6 +40,7 @@ export interface UnifiedPost {
   tags: string[];
   categories: string[];
   aliases: string[];
+  featured: boolean;
   wordCount: number;
   readingTime: number;
   entry?: CollectionEntry<'posts'>;
@@ -137,6 +139,7 @@ function loadTypstPosts(): UnifiedPost[] {
         tags: item.tags || [],
         categories: item.categories || [],
         aliases: item.aliases || [],
+        featured: Boolean(item.featured),
         wordCount: item.wordCount || 0,
         readingTime: item.readingTime || 1,
         typst: item,
@@ -195,6 +198,7 @@ export async function getAllPosts(): Promise<UnifiedPost[]> {
       tags,
       categories,
       aliases,
+      featured: Boolean(entry.data.featured || entry.data.home),
       wordCount,
       readingTime,
       entry,
@@ -212,15 +216,15 @@ export async function renderMarkdownPost(entry: CollectionEntry<'posts'>) {
 }
 
 export function formatDateISO(d: Date): string {
-  const y = d.getFullYear();
-  const m = String(d.getMonth() + 1).padStart(2, '0');
-  const day = String(d.getDate()).padStart(2, '0');
+  const y = d.getUTCFullYear();
+  const m = String(d.getUTCMonth() + 1).padStart(2, '0');
+  const day = String(d.getUTCDate()).padStart(2, '0');
   return `${y}-${m}-${day}`;
 }
 
 export function formatMonthDay(d: Date): string {
-  const m = String(d.getMonth() + 1).padStart(2, '0');
-  const day = String(d.getDate()).padStart(2, '0');
+  const m = String(d.getUTCMonth() + 1).padStart(2, '0');
+  const day = String(d.getUTCDate()).padStart(2, '0');
   return `${m}-${day}`;
 }
 

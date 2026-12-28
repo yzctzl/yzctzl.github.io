@@ -28,7 +28,7 @@ const {
   canonicalPath = Astro.url.pathname,
 } = Astro.props;
 
-const pageTitle = title ? `${title} · ${SITE.title}` : `${SITE.title} — ${SITE.tagline}`;
+const pageTitle = title ? `${title} · ${SITE.title}` : SITE.title;
 const canonicalUrl = new URL(canonicalPath, SITE.site).toString();
 ---
 

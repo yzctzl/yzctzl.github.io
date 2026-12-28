@@ -3,36 +3,35 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import { SITE } from '../site.config';
 import { getAllPosts, formatDateISO } from '../lib/posts';
 
-const posts = await getAllPosts();
+const allPosts = await getAllPosts();
+const featuredPosts = allPosts.filter((p) => p.featured);
+const displayPosts = featuredPosts.length > 0 ? featuredPosts : allPosts;
 ---
 
 <BaseLayout>
   <div class="container">
     <section class="hero">
-      <div class="hero-top">
-        <h1 class="hero-title">{SITE.title}</h1>
-        <span class="hero-subtitle">{SITE.tagline}</span>
-      </div>
-      <p class="hero-bio">{SITE.bio}</p>
-      <div class="hero-meta">
-        <span>共 {posts.length} 篇文章</span>
-        <a href={SITE.company.url} target="_blank" rel="noopener noreferrer">
-          {SITE.company.name} ↗
-        </a>
-        <a href={SITE.github} target="_blank" rel="noopener noreferrer">GitHub ↗</a>
-        <a href="/rss.xml">RSS</a>
+      <h1 class="hero-title">{SITE.title}</h1>
+      <div class="hero-aside">
+        <p class="hero-bio">{SITE.bio}</p>
+        <div class="hero-meta">
+          <a href={`mailto:${SITE.email}`}>Email</a>
+          <a href={SITE.telegram} target="_blank" rel="noopener noreferrer">Telegram ↗</a>
+          <a href={SITE.github} target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+          <a href="/rss.xml">RSS</a>
+        </div>
       </div>
     </section>
 
-    <section aria-label="最新文章">
+    <section aria-label="精选文章">
       <div class="section-heading">
-        <span>文章列表</span>
-        <a href="/archive/">按年份归档 →</a>
+        <span>精选文章</span>
+        <a href="/archive/">全部文章 →</a>
       </div>
 
       <ul class="post-list">
         {
-          posts.map((post) => (
+          displayPosts.map((post) => (
             <li class="post-row">
               <a class="post-row-link" href={`/posts/${post.slug}/`}>
                 <time class="post-row-date" datetime={formatDateISO(post.date)}>

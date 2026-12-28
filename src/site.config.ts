@@ -22,10 +22,10 @@ export interface SiteConfig {
   title: string;
   author: string;
   handle: string;
-  tagline: string;
   bio: string;
   lang: string;
-  email?: string;
+  email: string;
+  telegram: string;
   github: string;
   company: {
     name: string;
@@ -50,9 +50,10 @@ export const SITE: SiteConfig = {
   title: 'Yzctzl',
   author: 'yzctzl',
   handle: '@yzctzl',
-  tagline: '系统、音视频、逆向与随笔',
-  bio: '个人技术笔记与随笔归档——记录音视频协议、逆向工程、系统底层、安全研究与阅读摘录。',
+  bio: '穷理尽性，以至于命',
   lang: 'zh-CN',
+  email: 'yzctzl@gmail.com',
+  telegram: 'https://t.me/tgMrZ',
   github: 'https://github.com/yzctzl',
   company: {
     name: 'IntriDim',

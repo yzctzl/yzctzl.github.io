@@ -5,26 +5,29 @@
 ## 日常写作与发布
 
 ### 1. 发布 Markdown 文章
-在 `posts/` 下新建目录或单文件并推送至 `main` 即可自动上线：
+在 `posts/<年份>/` 下新建目录或单文件并推送至 `main` 即可自动上线：
 
 ```text
 posts/
-└── 2026-05-01-my-article/
-    ├── index.md
-    └── diagram.png       # 在正文中使用 ![说明](./diagram.png)
+└── 2026/
+    └── my-article/
+        ├── index.md
+        └── diagram.png       # 在正文中使用 ![说明](./diagram.png)
 ```
 
-- 支持标准 Frontmatter（`title`、`date`、`updated`、`tags`、`categories`、`description`、`aliases`、`draft`）；
+- 支持标准 Frontmatter（`title`、`date`、`updated`、`tags`、`description`、`aliases`、`featured`、`draft`）；
+- **首页精选控制**：所有文章默认均收录在「归档」与「标签」页；在文章 Frontmatter 中添加 `featured: true`（或 `home: true`）即可展示在首页精选列表中；
 - 支持**无 Frontmatter 的裸 `.md` 文件**（自动提取首个 `#` 一级标题、文件名日期或 Git 提交时间）；
-- 支持 KaTeX 数学公式（`$...$` / `$$...$$`）、GFM 学术三线表、Mermaid 图表（按需懒加载 + 随日夜切换自动重绘）以及代码文件名栏与行高亮（```` ```c title="foo.c" {3,5-7} ````）。
+- 支持 KaTeX 数学公式（`$...$` / `$$...$$`）、GFM 学术三线表、Mermaid 图表（按需懒加载 + 随日夜切换自动重绘）以及代码文件名栏、行高亮（```` ```c title="foo.c" {3,5-7} ````）、复制与折叠。
 
 ### 2. 发布 Typst 文章（HTML + PDF 双输出）
-在 `posts/` 下放入 `.typ` 文件：
+在 `posts/<年份>/` 下放入 `.typ` 文件：
 
 ```typst
 // @title: 文章标题
 // @date: 2026-12-27
 // @tags: Typst, 系统
+// @featured: true
 // @mode: html   // 可选：html（默认）| svg | pdf
 ```
 

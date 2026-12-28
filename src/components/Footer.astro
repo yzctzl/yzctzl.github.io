@@ -5,16 +5,13 @@ const year = new Date().getFullYear();
 
 <footer class="site-footer">
   <div class="footer-inner">
-    <span>© 2020–{year} {SITE.author}</span>
+    <span class="footer-copy">© 2020–{year} {SITE.author}</span>
     <div class="footer-links">
       <a href={`mailto:${SITE.email}`}>Email</a>
       <a href={SITE.telegram} target="_blank" rel="noopener noreferrer">Telegram ↗</a>
       <a href={SITE.github} target="_blank" rel="noopener noreferrer">GitHub ↗</a>
       <a href="/rss.xml">RSS</a>
       <a href="/sitemap-index.xml">Sitemap</a>
-      <a href={SITE.company.url} target="_blank" rel="noopener noreferrer">
-        {SITE.company.name} ↗
-      </a>
     </div>
   </div>
 </footer>

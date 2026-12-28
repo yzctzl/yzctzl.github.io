@@ -164,9 +164,10 @@
       }
     });
 
-    // 3b. Code block fold / expand toggle
+    // 3b. Code block fold / expand toggle (entire header row or collapsed bar clickable)
     document.addEventListener('click', (e) => {
-      const trigger = e.target.closest('[data-fold-code]');
+      if (e.target.closest('[data-copy-code]')) return;
+      const trigger = e.target.closest('.code-header, [data-fold-code]');
       if (!trigger) return;
       const block = trigger.closest('.code-block');
       if (!block) return;

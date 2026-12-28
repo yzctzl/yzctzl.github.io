@@ -33,25 +33,31 @@ const displayPosts = featuredPosts.length > 0 ? featuredPosts : allPosts;
         {
           displayPosts.map((post) => (
             <li class="post-row">
-              <a class="post-row-link" href={`/posts/${post.slug}/`}>
+              <div class="post-row-link">
                 <time class="post-row-date" datetime={formatDateISO(post.date)}>
                   {formatDateISO(post.date)}
                 </time>
                 <div class="post-row-main">
                   <div class="post-row-title-line">
-                    <span class="post-row-title">{post.title}</span>
-                    {post.kind === 'typst' && <span class="post-badge">Typst</span>}
+                    <span class="post-row-title-group">
+                      <a class="post-row-title-link" href={`/posts/${post.slug}/`}>
+                        <span class="post-row-title">{post.title}</span>
+                      </a>
+                      {post.kind === 'typst' && <span class="post-badge">Typst</span>}
+                    </span>
+                    {post.tags.length > 0 && (
+                      <div class="post-row-tags">
+                        {post.tags.slice(0, 5).map((tag) => (
+                          <a class="post-row-tag" href={`/tags/${encodeURIComponent(tag)}/`}>
+                            #{tag}
+                          </a>
+                        ))}
+                      </div>
+                    )}
                   </div>
                   {post.description && <p class="post-row-desc">{post.description}</p>}
-                  {post.tags.length > 0 && (
-                    <div class="post-row-tags">
-                      {post.tags.slice(0, 5).map((tag) => (
-                        <span>#{tag}</span>
-                      ))}
-                    </div>
-                  )}
                 </div>
-              </a>
+              </div>
             </li>
           ))
         }

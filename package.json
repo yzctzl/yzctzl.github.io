@@ -15,7 +15,6 @@
     "@astrojs/rss": "^4.0.12",
     "@astrojs/sitemap": "^3.3.0",
     "@fontsource-variable/inter": "^5.2.5",
-    "@fontsource-variable/jetbrains-mono": "^5.2.5",
     "@fontsource-variable/source-serif-4": "^6.0.1",
     "@fontsource/instrument-serif": "^6.0.0",
     "@fontsource/maple-mono": "^6.0.0",

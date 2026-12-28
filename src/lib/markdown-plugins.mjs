@@ -168,6 +168,14 @@ export function shikiCodeBlockTransformer() {
       const metaRaw = this.options.meta?.__raw || '';
       const filename = parseFilename(metaRaw);
 
+      // Count lines inside <code> for collapsed hint
+      const codeEl = pre.children?.find((c) => c.type === 'element' && c.tagName === 'code');
+      const lineCount = codeEl
+        ? codeEl.children.filter(
+            (c) => c.type === 'element' && c.properties?.className?.includes?.('line')
+          ).length
+        : 0;
+
       const headerLeft = filename
         ? {
             type: 'element',
@@ -200,7 +208,19 @@ export function shikiCodeBlockTransformer() {
           'aria-label': '复制代码',
           'data-copy-code': '',
         },
-        children: [{ type: 'text', value: 'Copy' }],
+        children: [{ type: 'text', value: '复制' }],
+      });
+      headerRightChildren.push({
+        type: 'element',
+        tagName: 'button',
+        properties: {
+          type: 'button',
+          className: ['code-fold-btn'],
+          'aria-label': '折叠代码',
+          'aria-expanded': 'true',
+          'data-fold-code': '',
+        },
+        children: [{ type: 'text', value: '折叠' }],
       });
 
       const header = {
@@ -218,6 +238,22 @@ export function shikiCodeBlockTransformer() {
         ],
       };
 
+      const collapsedBar = {
+        type: 'element',
+        tagName: 'button',
+        properties: {
+          type: 'button',
+          className: ['code-collapsed-bar'],
+          'data-fold-code': '',
+        },
+        children: [
+          {
+            type: 'text',
+            value: lineCount > 0 ? `已折叠 · 共 ${lineCount} 行代码（点击展开）` : '已折叠代码（点击展开）',
+          },
+        ],
+      };
+
       const wrapper = {
         type: 'element',
         tagName: 'div',
@@ -225,7 +261,7 @@ export function shikiCodeBlockTransformer() {
           className: ['code-block'],
           'data-lang': lang,
         },
-        children: [header, pre],
+        children: [header, pre, collapsedBar],
       };
 
       hast.children = [wrapper];

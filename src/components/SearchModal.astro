@@ -56,7 +56,6 @@
 
     function openModal() {
       modal.classList.add('open');
-      document.body.style.overflow = 'hidden';
       input.focus();
       input.select();
       ensurePagefind();
@@ -64,8 +63,36 @@
 
     function closeModal() {
       modal.classList.remove('open');
-      document.body.style.overflow = '';
     }
+
+    // Block background scroll without touching document overflow (zero scrollbar jitter)
+    modal.addEventListener(
+      'wheel',
+      (e) => {
+        if (!resultsEl.contains(e.target)) {
+          e.preventDefault();
+          return;
+        }
+        const atTop = resultsEl.scrollTop <= 0 && e.deltaY < 0;
+        const atBottom =
+          resultsEl.scrollTop + resultsEl.clientHeight >= resultsEl.scrollHeight - 1 &&
+          e.deltaY > 0;
+        if (atTop || atBottom) {
+          e.preventDefault();
+        }
+      },
+      { passive: false }
+    );
+
+    modal.addEventListener(
+      'touchmove',
+      (e) => {
+        if (!resultsEl.contains(e.target)) {
+          e.preventDefault();
+        }
+      },
+      { passive: false }
+    );
 
     function updateSelection() {
       const items = resultsEl.querySelectorAll('.search-result-item');

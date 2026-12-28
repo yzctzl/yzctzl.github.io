@@ -150,17 +150,31 @@
       try {
         await navigator.clipboard.writeText(text);
         const orig = btn.textContent;
-        btn.textContent = 'Copied';
+        btn.textContent = '已复制';
         btn.classList.add('copied');
         setTimeout(() => {
           btn.textContent = orig;
           btn.classList.remove('copied');
         }, 1600);
       } catch {
-        btn.textContent = 'Failed';
+        btn.textContent = '失败';
         setTimeout(() => {
-          btn.textContent = 'Copy';
+          btn.textContent = '复制';
         }, 1400);
+      }
+    });
+
+    // 3b. Code block fold / expand toggle
+    document.addEventListener('click', (e) => {
+      const trigger = e.target.closest('[data-fold-code]');
+      if (!trigger) return;
+      const block = trigger.closest('.code-block');
+      if (!block) return;
+      const folded = block.classList.toggle('is-folded');
+      const headerBtn = block.querySelector('.code-fold-btn');
+      if (headerBtn) {
+        headerBtn.textContent = folded ? '展开' : '折叠';
+        headerBtn.setAttribute('aria-expanded', folded ? 'false' : 'true');
       }
     });
 

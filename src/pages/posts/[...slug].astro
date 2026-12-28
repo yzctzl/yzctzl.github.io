@@ -4,6 +4,7 @@ import Toc from '../../components/Toc.astro';
 import PostEnhancer from '../../components/PostEnhancer.astro';
 import MermaidLoader from '../../components/MermaidLoader.astro';
 import Comments from '../../components/Comments.astro';
+import ImageLightbox from '../../components/ImageLightbox.astro';
 import {
   getAllPosts,
   renderMarkdownPost,
@@ -174,5 +175,6 @@ const hasToc = headings.filter((h) => h.depth >= 2 && h.depth <= 4).length >= 2;
   </div>
 
   <PostEnhancer />
+  <ImageLightbox />
   {hasMermaid && <MermaidLoader />}
 </BaseLayout>

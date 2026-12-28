@@ -3,6 +3,19 @@
    Stripe Press / Academic Monograph inspired design system
    ========================================================================== */
 
+/* Exact 2:1 CJK fallback paired with Maple Mono (0.6em Latin * 2 = 1.2em CJK) */
+@font-face {
+  font-family: 'Mono CJK 2x';
+  src: local('Noto Sans Mono CJK SC'), local('Noto Sans CJK SC'), local('PingFang SC'),
+    local('Hiragino Sans GB'), local('Microsoft YaHei'), local('Sarasa Mono SC'),
+    local('WenQuanYi Micro Hei Mono');
+  size-adjust: 120%;
+  ascent-override: 88%;
+  descent-override: 22%;
+  unicode-range: U+2E80-2EFF, U+3000-303F, U+3040-30FF, U+31F0-31FF, U+3400-4DBF, U+4E00-9FFF,
+    U+F900-FAFF, U+FF00-FFEF;
+}
+
 :root {
   /* Light palette (exact tokens) */
   --bg: #ffffff;
@@ -25,7 +38,7 @@
   --font-display: 'Instrument Serif', 'Source Serif 4 Variable', Georgia, serif;
   --font-sans: 'Inter Variable', 'Inter', 'PingFang SC', 'Hiragino Sans GB', 'Noto Sans SC',
     -apple-system, BlinkMacSystemFont, sans-serif;
-  --font-mono: 'Maple Mono NF CN', 'Maple Mono CN', 'Maple Mono', 'Sarasa Mono SC',
+  --font-mono: 'Maple Mono NF CN', 'Maple Mono CN', 'Maple Mono', 'Mono CJK 2x', 'Sarasa Mono SC',
     'Noto Sans Mono CJK SC', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 
   /* Layout metrics — Wide & compact editorial canvas (880px reading column) */
@@ -415,7 +428,7 @@ button {
   z-index: 1;
 }
 
-.post-row-link:hover:not(:has(.post-row-tag:hover)) .post-row-title {
+.post-row-link:hover:not(:has(.post-row-tags:hover)) .post-row-title {
   text-decoration: underline;
   text-underline-offset: 4px;
   text-decoration-thickness: 1px;
@@ -470,18 +483,20 @@ button {
 }
 
 .post-row-desc {
-  margin: 2px 0 0;
+  margin: 3px 0 0;
   font-family: var(--font-serif);
   font-size: 0.89rem;
   color: var(--text-secondary);
   line-height: 1.58;
   display: -webkit-box;
-  -webkit-line-clamp: 2;
+  -webkit-line-clamp: 5;
   -webkit-box-orient: vertical;
   overflow: hidden;
 }
 
 .post-row-tags {
+  position: relative;
+  z-index: 2;
   display: flex;
   flex-wrap: wrap;
   justify-content: flex-end;
@@ -491,12 +506,12 @@ button {
   font-size: 0.72rem;
   color: var(--text-muted);
   white-space: nowrap;
+  cursor: default;
 }
 
 .post-row-tag {
-  position: relative;
-  z-index: 2;
   color: var(--text-muted);
+  cursor: pointer;
   transition: color 0.15s ease;
 }
 
@@ -1250,6 +1265,12 @@ button {
   tab-size: 4;
 }
 
+.code-block[data-lang='text'] pre.astro-code,
+.code-block[data-lang='text'] pre.astro-code code {
+  font-variant-ligatures: none;
+  font-feature-settings: 'calt' 0, 'liga' 0;
+}
+
 /* Flex column collapses Shiki's inter-line `\n` text nodes while keeping exact newlines for copy */
 .code-block pre.astro-code code {
   display: flex;
@@ -1284,14 +1305,130 @@ button {
   font-weight: var(--shiki-dark-font-weight);
 }
 
-/* KaTeX & Typst MathML Polish */
+/* KaTeX & Typst Vector Math Polish (Match body prose size + Copy LaTeX) */
+.prose .katex {
+  font-size: 1em;
+}
+
+.math-block {
+  position: relative;
+  margin: 1.15em 0;
+}
+
+.math-block .katex-display {
+  margin: 0;
+}
+
 .katex-display,
 .typst-content math[display='block'] {
   overflow-x: auto;
   overflow-y: hidden;
   padding: 6px 0;
-  margin: 1.4em 0;
-  font-size: 1.08em;
+  margin: 1.15em 0;
+  font-size: 1em;
+}
+
+.math-copy-btn {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  padding: 2px 7px;
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  background: var(--bg);
+  color: var(--text-muted);
+  font-family: var(--font-sans);
+  font-size: 0.7rem;
+  line-height: 1.45;
+  opacity: 0;
+  transition: opacity 0.15s ease, color 0.15s ease, border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.math-block:hover .math-copy-btn,
+.math-block:focus-within .math-copy-btn,
+.math-copy-btn.copied {
+  opacity: 1;
+}
+
+.math-copy-btn:hover {
+  color: var(--text);
+  border-color: var(--border-strong);
+  background: var(--surface);
+}
+
+.math-copy-btn.copied {
+  color: var(--bg);
+  background: var(--text);
+  border-color: var(--text);
+}
+
+@media (hover: none) {
+  .math-copy-btn {
+    opacity: 0.85;
+  }
+}
+
+.katex-copyable {
+  cursor: pointer;
+  border-radius: 3px;
+  padding: 0 2px;
+  transition: background-color 0.14s ease;
+}
+
+.katex-copyable:hover {
+  background: var(--surface);
+}
+
+.copy-toast {
+  position: fixed;
+  left: 50%;
+  bottom: 28px;
+  transform: translate(-50%, 8px);
+  z-index: 150;
+  padding: 6px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-strong);
+  background: var(--text);
+  color: var(--bg);
+  font-family: var(--font-sans);
+  font-size: 0.78rem;
+  line-height: 1.3;
+  letter-spacing: 0.01em;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.16s ease, transform 0.16s ease;
+}
+
+.copy-toast.is-visible {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+.typst-math-inline {
+  display: inline-flex;
+  align-items: baseline;
+  vertical-align: -0.14em;
+  margin: 0 0.08em;
+  color: var(--text);
+}
+
+.typst-math-inline svg {
+  display: block;
+}
+
+.typst-math-block {
+  display: flex;
+  justify-content: center;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 6px 0;
+  margin: 1.15em 0;
+  color: var(--text);
+}
+
+.typst-math-block svg {
+  display: block;
+  flex-shrink: 0;
 }
 
 .typst-content pre {
@@ -1309,43 +1446,52 @@ button {
   font-size: 0.845rem;
 }
 
-/* Mermaid Blocks (Clickable for Fullscreen Zoom) */
+/* Mermaid Blocks (Copy + Fold Header, Click Diagram for Fullscreen Zoom) */
 .mermaid-block {
   position: relative;
-  margin: 1.4em 0;
-  padding: 18px 16px;
+  margin: 1.1em 0;
   border: 1px solid var(--border);
   border-radius: var(--radius-md);
   background: var(--surface);
+  overflow: hidden;
+}
+
+.mermaid-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  height: 32px;
+  padding: 0 10px 0 14px;
+  border-bottom: 1px solid var(--border);
+  background: var(--bg);
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  cursor: pointer;
+  user-select: none;
+  transition: background-color 0.15s ease;
+}
+
+.mermaid-header:hover {
+  background: var(--surface);
+}
+
+.mermaid-body {
+  padding: 18px 16px;
   overflow-x: auto;
   text-align: center;
+}
+
+.mermaid-svg-wrap {
   cursor: zoom-in;
-  transition: border-color 0.15s ease;
 }
 
-.mermaid-block:hover {
-  border-color: var(--border-strong);
+.mermaid-block.is-folded .mermaid-body {
+  display: none;
 }
 
-.mermaid-block::after {
-  content: '点击放大';
-  position: absolute;
-  top: 8px;
-  right: 10px;
-  padding: 2px 7px;
-  border: 1px solid var(--border);
-  border-radius: 3px;
-  background: var(--bg);
-  color: var(--text-muted);
-  font-family: var(--font-sans);
-  font-size: 0.7rem;
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 0.15s ease;
-}
-
-.mermaid-block:hover::after {
-  opacity: 1;
+.mermaid-block.is-folded .code-collapsed-bar {
+  display: block;
 }
 
 .mermaid-block pre.mermaid {
@@ -1401,8 +1547,10 @@ button {
   background: var(--surface);
 }
 
-/* Article License & Anti-Scraping Legal Notice (Collapsed by Default) */
+/* Article License & Anti-Scraping Legal Notice (Ultra-Minimal Collapsed, © Watermark When Open) */
 .license-notice {
+  position: relative;
+  overflow: hidden;
   margin-top: 26px;
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);
@@ -1413,16 +1561,36 @@ button {
   color: var(--text-secondary);
 }
 
+.license-watermark {
+  position: absolute;
+  top: -18px;
+  right: 14px;
+  font-family: var(--font-display);
+  font-size: 8.5rem;
+  font-weight: 400;
+  line-height: 1;
+  color: var(--text);
+  opacity: 0.055;
+  pointer-events: none;
+  user-select: none;
+  z-index: 0;
+}
+
+[data-theme='dark'] .license-watermark {
+  opacity: 0.07;
+}
+
 .license-summary {
+  position: relative;
+  z-index: 1;
   list-style: none;
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: flex-start;
   gap: 12px;
-  padding: 12px 18px;
+  padding: 11px 18px;
   cursor: pointer;
   user-select: none;
-  transition: background-color 0.15s ease;
 }
 
 .license-summary::-webkit-details-marker {
@@ -1434,10 +1602,6 @@ button {
   content: '';
 }
 
-.license-summary:hover {
-  background: var(--bg);
-}
-
 .license-summary-main {
   display: flex;
   align-items: center;
@@ -1447,9 +1611,9 @@ button {
 }
 
 .license-title {
-  font-size: 0.86rem;
-  font-weight: 600;
-  color: var(--text);
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: var(--text-secondary);
   letter-spacing: 0.01em;
 }
 
@@ -1457,7 +1621,7 @@ button {
   font-family: var(--font-mono);
   font-size: 0.7rem;
   font-weight: 500;
-  color: var(--text);
+  color: var(--text-secondary);
   padding: 1px 7px;
   border: 1px solid var(--border-strong);
   border-radius: var(--radius-sm);
@@ -1465,41 +1629,9 @@ button {
   white-space: nowrap;
 }
 
-.license-toggle {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  font-size: 0.75rem;
-  color: var(--text-muted);
-  flex-shrink: 0;
-  transition: color 0.15s ease;
-}
-
-.license-summary:hover .license-toggle {
-  color: var(--text);
-}
-
-.license-label-open {
-  display: none;
-}
-
-.license-notice[open] .license-label-closed {
-  display: none;
-}
-
-.license-notice[open] .license-label-open {
-  display: inline;
-}
-
-.license-chevron {
-  transition: transform 0.18s ease;
-}
-
-.license-notice[open] .license-chevron {
-  transform: rotate(180deg);
-}
-
 .license-body {
+  position: relative;
+  z-index: 1;
   padding: 14px 18px 16px;
   border-top: 1px solid var(--border);
 }
@@ -1613,6 +1745,18 @@ button {
 .license-enforcement strong {
   color: var(--text);
   font-weight: 600;
+}
+
+.footer-copy a {
+  text-decoration: underline;
+  text-decoration-color: var(--border-strong);
+  text-underline-offset: 3px;
+  transition: color 0.15s ease, text-decoration-color 0.15s ease;
+}
+
+.footer-copy a:hover {
+  color: var(--text);
+  text-decoration-color: var(--text);
 }
 
 /* Post Footer Navigation */
@@ -1946,7 +2090,24 @@ button {
   border: 1px solid var(--border);
   background: var(--surface);
   box-shadow: 0 20px 64px rgba(0, 0, 0, 0.55);
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+.lightbox-svg-card text,
+.lightbox-svg-card tspan,
+.lightbox-svg-card foreignObject,
+.lightbox-svg-card foreignObject * {
+  user-select: text;
+  -webkit-user-select: text;
+  cursor: text;
+}
+
+.lightbox-backdrop.is-dragging .lightbox-svg-card,
+.lightbox-backdrop.is-dragging .lightbox-svg-card * {
   user-select: none;
+  -webkit-user-select: none;
+  cursor: grabbing;
 }
 
 .lightbox-nav {

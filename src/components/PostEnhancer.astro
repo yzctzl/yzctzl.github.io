@@ -138,6 +138,50 @@
       syncActive();
     }
 
+    const copyToClipboard = async (text) => {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        try {
+          await navigator.clipboard.writeText(text);
+          return true;
+        } catch {
+          // Fall through to legacy copy
+        }
+      }
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      let ok = false;
+      try {
+        ok = document.execCommand('copy');
+      } catch {
+        ok = false;
+      }
+      ta.remove();
+      return ok;
+    };
+
+    let toastEl = null;
+    let toastTimer = null;
+    const showToast = (msg) => {
+      if (!toastEl) {
+        toastEl = document.createElement('div');
+        toastEl.className = 'copy-toast';
+        toastEl.setAttribute('role', 'status');
+        toastEl.setAttribute('aria-live', 'polite');
+        document.body.appendChild(toastEl);
+      }
+      toastEl.textContent = msg;
+      toastEl.classList.add('is-visible');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toastEl?.classList.remove('is-visible');
+      }, 1600);
+    };
+
     // 3. Code block one-click copy
     document.addEventListener('click', async (e) => {
       const btn = e.target.closest('[data-copy-code]');
@@ -147,19 +191,19 @@
       if (!codeEl) return;
 
       const text = codeEl.textContent || '';
-      try {
-        await navigator.clipboard.writeText(text);
-        const orig = btn.textContent;
+      const ok = await copyToClipboard(text);
+      const orig = btn.textContent;
+      if (ok) {
         btn.textContent = '已复制';
         btn.classList.add('copied');
         setTimeout(() => {
           btn.textContent = orig;
           btn.classList.remove('copied');
         }, 1600);
-      } catch {
+      } else {
         btn.textContent = '失败';
         setTimeout(() => {
-          btn.textContent = '复制';
+          btn.textContent = orig;
         }, 1400);
       }
     });
@@ -178,6 +222,111 @@
         headerBtn.setAttribute('aria-expanded', folded ? 'false' : 'true');
       }
     });
+
+    // 3c. Mermaid block copy source & fold / expand toggle
+    document.addEventListener('click', async (e) => {
+      const btn = e.target.closest('[data-copy-mermaid]');
+      if (!btn) return;
+      e.stopPropagation();
+      const block = btn.closest('.mermaid-block');
+      const srcEl = block?.querySelector('pre.mermaid');
+      const text = (srcEl?.textContent || '').trim();
+      if (!text) return;
+
+      const ok = await copyToClipboard(text);
+      const orig = btn.textContent;
+      if (ok) {
+        btn.textContent = '已复制';
+        btn.classList.add('copied');
+        setTimeout(() => {
+          btn.textContent = orig;
+          btn.classList.remove('copied');
+        }, 1600);
+      } else {
+        btn.textContent = '失败';
+        setTimeout(() => {
+          btn.textContent = orig;
+        }, 1400);
+      }
+    });
+
+    document.addEventListener('click', (e) => {
+      if (e.target.closest('[data-copy-mermaid]')) return;
+      const trigger = e.target.closest('.mermaid-header, [data-fold-mermaid]');
+      if (!trigger) return;
+      e.stopPropagation();
+      const block = trigger.closest('.mermaid-block');
+      if (!block) return;
+      const folded = block.classList.toggle('is-folded');
+      const headerBtn = block.querySelector('.code-fold-btn');
+      if (headerBtn) {
+        headerBtn.textContent = folded ? '展开' : '折叠';
+        headerBtn.setAttribute('aria-expanded', folded ? 'false' : 'true');
+      }
+    });
+
+    // 3d. KaTeX formula LaTeX copy (display button + inline click-to-copy)
+    const displayMaths = Array.from(document.querySelectorAll('.prose .katex-display'));
+    for (const displayEl of displayMaths) {
+      if (displayEl.closest('.math-block')) continue;
+      const tex = displayEl
+        .querySelector('annotation[encoding="application/x-tex"]')
+        ?.textContent?.trim();
+      if (!tex) continue;
+
+      const wrapper = document.createElement('div');
+      wrapper.className = 'math-block';
+      displayEl.parentNode?.insertBefore(wrapper, displayEl);
+      wrapper.appendChild(displayEl);
+
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'math-copy-btn';
+      btn.textContent = '复制 LaTeX';
+      btn.setAttribute('aria-label', '复制 LaTeX 公式');
+      btn.addEventListener('click', async (e) => {
+        e.stopPropagation();
+        const ok = await copyToClipboard(tex);
+        if (ok) {
+          btn.textContent = '已复制';
+          btn.classList.add('copied');
+          setTimeout(() => {
+            btn.textContent = '复制 LaTeX';
+            btn.classList.remove('copied');
+          }, 1600);
+        }
+      });
+      wrapper.appendChild(btn);
+    }
+
+    const inlineMaths = Array.from(document.querySelectorAll('.prose .katex')).filter(
+      (el) => !el.closest('.katex-display')
+    );
+    for (const inlineEl of inlineMaths) {
+      const tex = inlineEl
+        .querySelector('annotation[encoding="application/x-tex"]')
+        ?.textContent?.trim();
+      if (!tex) continue;
+      inlineEl.classList.add('katex-copyable');
+      inlineEl.setAttribute('title', '点击复制 LaTeX');
+      inlineEl.setAttribute('tabindex', '0');
+      inlineEl.setAttribute('role', 'button');
+      inlineEl.setAttribute('aria-label', `点击复制 LaTeX：${tex}`);
+
+      const triggerCopy = async () => {
+        if (window.getSelection()?.toString()) return;
+        const ok = await copyToClipboard(tex);
+        if (ok) showToast('已复制 LaTeX');
+      };
+
+      inlineEl.addEventListener('click', triggerCopy);
+      inlineEl.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          triggerCopy();
+        }
+      });
+    }
 
     // 4. Typst SVG dark-mode paper adaptation toggle
     document.addEventListener('click', (e) => {

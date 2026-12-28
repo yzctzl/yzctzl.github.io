@@ -20,7 +20,7 @@ export function remarkMermaid() {
       const src = node.value || '';
       parent.children[index] = {
         type: 'html',
-        value: `<div class="mermaid-block" data-mermaid-block><pre class="mermaid">${escapeHtml(src)}</pre></div>`,
+        value: `<div class="mermaid-block" data-mermaid-block><div class="mermaid-header"><span class="code-lang">mermaid</span><div class="code-header-right"><button type="button" class="code-copy-btn" aria-label="复制 Mermaid 源码" data-copy-mermaid>复制</button><button type="button" class="code-fold-btn" aria-label="折叠图表" aria-expanded="true" data-fold-mermaid>折叠</button></div></div><div class="mermaid-body"><pre class="mermaid">${escapeHtml(src)}</pre></div><button type="button" class="code-collapsed-bar" data-fold-mermaid>已折叠 · Mermaid 图表（点击展开）</button></div>`,
       };
     });
   };

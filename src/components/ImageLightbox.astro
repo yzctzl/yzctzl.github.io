@@ -141,7 +141,7 @@
       if (dimsEl) {
         dimsEl.textContent =
           currentKind === 'svg'
-            ? `Mermaid SVG · ${pct}% · 滚轮缩放 / 拖动平移`
+            ? `Mermaid SVG · ${pct}% · 滚轮缩放 / 空白处拖动 / 文字可选中复制`
             : `${baseW} × ${baseH} · 滚轮缩放 / 拖动平移`;
       }
     };
@@ -285,11 +285,11 @@
       svgCard.innerHTML = '';
     };
 
-    // Open on click of any prose image or Mermaid block
+    // Open on click of any prose image or rendered Mermaid diagram body (never header/buttons)
     document.addEventListener('click', (e) => {
-      const mermaidBlock = e.target.closest('.prose .mermaid-block');
-      if (mermaidBlock) {
-        const svg = mermaidBlock.querySelector('.mermaid-svg-wrap svg');
+      const mermaidWrap = e.target.closest('.prose .mermaid-svg-wrap');
+      if (mermaidWrap) {
+        const svg = mermaidWrap.querySelector('svg');
         if (!svg) return;
         const list = getGalleryItems();
         const idx = list.findIndex((it) => it.kind === 'svg' && it.el === svg);
@@ -310,9 +310,17 @@
       }
     });
 
-    // Grab-hand dragging anywhere on the canvas (image or Mermaid card)
+    const isSvgTextTarget = (target) => {
+      if (currentKind !== 'svg' || !(target instanceof Element)) return false;
+      return Boolean(
+        target.closest('text, tspan, foreignObject, .nodeLabel, .edgeLabel, .messageText')
+      );
+    };
+
+    // Grab-hand dragging anywhere on canvas EXCEPT Mermaid text labels (so text can be selected & copied)
     canvas.addEventListener('pointerdown', (e) => {
       if (e.button !== 0) return;
+      if (isSvgTextTarget(e.target)) return;
       isDragging = true;
       didDrag = false;
       dragStartX = e.clientX;
@@ -345,8 +353,9 @@
     canvas.addEventListener('pointerup', endDrag);
     canvas.addEventListener('pointercancel', endDrag);
 
-    // Double-click canvas to toggle 100% <-> auto-fit
+    // Double-click canvas to toggle 100% <-> auto-fit (skip when selecting text in Mermaid)
     canvas.addEventListener('dblclick', (e) => {
+      if (isSvgTextTarget(e.target)) return;
       e.stopPropagation();
       toggle100AndAuto();
     });
@@ -415,9 +424,10 @@
       { passive: false }
     );
 
-    // Keyboard shortcuts
+    // Keyboard shortcuts (ignore modified combos like Cmd/Ctrl+C so native copy works)
     document.addEventListener('keydown', (e) => {
       if (overlay.hidden) return;
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
       if (e.key === 'Escape') {
         e.preventDefault();
         close();

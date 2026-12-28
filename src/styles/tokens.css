@@ -1,0 +1,144 @@
+/* ==========================================================================
+   Yzctzl — Pure Monochrome Editorial Minimalism
+   Stripe Press / Academic Monograph inspired design system
+   ========================================================================== */
+
+/* Exact 2:1 CJK fallback paired with Maple Mono (0.6em Latin * 2 = 1.2em CJK) */
+@font-face {
+  font-family: 'Mono CJK 2x';
+  src: local('Noto Sans Mono CJK SC'), local('Noto Sans CJK SC'), local('PingFang SC'),
+    local('Hiragino Sans GB'), local('Microsoft YaHei'), local('Sarasa Mono SC'),
+    local('WenQuanYi Micro Hei Mono');
+  size-adjust: 120%;
+  ascent-override: 88%;
+  descent-override: 22%;
+  unicode-range: U+2E80-2EFF, U+3000-303F, U+3040-30FF, U+31F0-31FF, U+3400-4DBF, U+4E00-9FFF,
+    U+F900-FAFF, U+FF00-FFEF;
+}
+
+:root {
+  /* Light palette (exact tokens) */
+  --bg: #ffffff;
+  --surface: #f6f6f7;
+  --surface-hover: #efeff1;
+  --border: #e6e6e8;
+  --border-strong: #c8c8ce;
+  --text: #111111;
+  --text-secondary: #525256;
+  --text-muted: #86868b;
+  --selection-bg: #111111;
+  --selection-text: #ffffff;
+  --code-hl-bg: rgba(17, 17, 17, 0.055);
+  --header-bg: rgba(255, 255, 255, 0.86);
+  --backdrop: rgba(17, 17, 17, 0.36);
+
+  /* Typography — Editorial Serif body + Instrument Serif Display + Crisp UI Sans + Maple Mono code */
+  --font-serif: 'Source Serif 4 Variable', 'Source Serif 4', 'Noto Serif SC', 'Noto Serif CJK SC',
+    'Source Han Serif SC', 'Songti SC', 'STSong', Georgia, serif;
+  --font-display: 'Instrument Serif', 'Source Serif 4 Variable', Georgia, serif;
+  --font-sans: 'Inter Variable', 'Inter', 'PingFang SC', 'Hiragino Sans GB', 'Noto Sans SC',
+    -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: 'Maple Mono NF CN', 'Maple Mono CN', 'Maple Mono', 'Mono CJK 2x', 'Sarasa Mono SC',
+    'Noto Sans Mono CJK SC', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+  /* Layout metrics — Wide & compact editorial canvas (960px container) */
+  --container-max: 960px;
+  --header-height: 54px;
+  --toc-bar-height: 44px;
+  --radius-sm: 4px;
+  --radius-md: 6px;
+}
+
+[data-theme='dark'] {
+  --bg: #0a0a0a;
+  --surface: #141415;
+  --surface-hover: #1c1c1f;
+  --border: #242426;
+  --border-strong: #3a3a40;
+  --text: #ededef;
+  --text-secondary: #9e9ea6;
+  --text-muted: #6e6e77;
+  --selection-bg: #ededef;
+  --selection-text: #0a0a0a;
+  --code-hl-bg: rgba(237, 237, 239, 0.075);
+  --header-bg: rgba(10, 10, 10, 0.84);
+  --backdrop: rgba(0, 0, 0, 0.68);
+}
+
+/* Base reset */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  font-family: var(--font-serif);
+  font-size: 16px;
+  line-height: 1.74;
+  color: var(--text);
+  background-color: var(--bg);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  font-optical-sizing: auto;
+  scroll-behavior: smooth;
+  scroll-padding-top: calc(var(--header-height) + var(--toc-bar-height) + 20px);
+}
+
+body {
+  margin: 0;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  background-color: var(--bg);
+  color: var(--text);
+}
+
+::selection {
+  background: var(--selection-bg);
+  color: var(--selection-text);
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+img,
+svg {
+  display: block;
+  max-width: 100%;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: none;
+  cursor: pointer;
+}
+
+:focus-visible {
+  outline: 1.5px solid var(--text);
+  outline-offset: 2px;
+}
+
+/* Reading Progress Bar (2px monochrome line between top header and dropdown TOC) */
+.reading-progress {
+  position: fixed;
+  top: calc(var(--header-height) - 1px);
+  left: 0;
+  width: 100%;
+  height: 2px;
+  z-index: 45;
+  pointer-events: none;
+  background: transparent;
+}
+
+.reading-progress-bar {
+  height: 100%;
+  width: 0%;
+  background-color: var(--text);
+  transition: width 60ms linear;
+}

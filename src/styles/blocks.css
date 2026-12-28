@@ -1,0 +1,388 @@
+/* ==========================================================================
+   Code Blocks (2:1 CJK Alignment + Ultra-Low-Saturation Shiki Dual Theme)
+   ========================================================================== */
+.code-block {
+  margin: 0.9em 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  overflow: hidden;
+}
+
+.code-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  height: 32px;
+  padding: 0 10px 0 14px;
+  border-bottom: 1px solid var(--border);
+  background: var(--bg);
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  cursor: pointer;
+  user-select: none;
+  transition: background-color 0.15s ease;
+}
+
+.code-header:hover {
+  background: var(--surface);
+}
+
+.code-filename {
+  color: var(--text);
+  font-weight: 500;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.code-lang {
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  font-size: 0.6875rem;
+}
+
+.code-header-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.code-copy-btn,
+.code-fold-btn {
+  font-family: var(--font-sans);
+  font-size: 0.72rem;
+  color: var(--text-muted);
+  padding: 2px 7px;
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  transition: color 0.15s ease, border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.code-copy-btn:hover,
+.code-fold-btn:hover {
+  color: var(--text);
+  border-color: var(--border-strong);
+  background: var(--surface);
+}
+
+.code-copy-btn.copied {
+  color: var(--bg);
+  background: var(--text);
+  border-color: var(--text);
+}
+
+.code-collapsed-bar {
+  display: none;
+  width: 100%;
+  padding: 9px 14px;
+  text-align: left;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  background: var(--surface);
+  transition: color 0.15s ease, background-color 0.15s ease;
+}
+
+.code-collapsed-bar:hover {
+  color: var(--text);
+  background: var(--surface-hover);
+}
+
+.code-block.is-folded pre {
+  display: none;
+}
+
+.code-block.is-folded .code-collapsed-bar {
+  display: block;
+}
+
+.code-block pre.astro-code,
+.prose pre {
+  margin: 0;
+  padding: 12px 0;
+  max-height: calc(32 * 1.62em + 24px);
+  overflow: auto;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-strong) transparent;
+  background-color: var(--surface) !important;
+  font-family: var(--font-mono);
+  font-variant-ligatures: contextual;
+  font-feature-settings: 'calt' 1, 'liga' 1;
+  font-size: 0.85rem;
+  line-height: 1.62;
+  tab-size: 4;
+}
+
+.code-block pre.astro-code::-webkit-scrollbar,
+.prose pre::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.code-block pre.astro-code::-webkit-scrollbar-track,
+.prose pre::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.code-block pre.astro-code::-webkit-scrollbar-thumb,
+.prose pre::-webkit-scrollbar-thumb {
+  background: var(--border-strong);
+  border-radius: 999px;
+}
+
+.code-block pre.astro-code::-webkit-scrollbar-thumb:hover,
+.prose pre::-webkit-scrollbar-thumb:hover {
+  background: var(--text-muted);
+}
+
+.code-block[data-lang='text'] pre.astro-code,
+.code-block[data-lang='text'] pre.astro-code code {
+  font-variant-ligatures: none;
+  font-feature-settings: 'calt' 0, 'liga' 0;
+}
+
+/* Flex column collapses Shiki's inter-line `\n` text nodes while keeping exact newlines for copy */
+.code-block pre.astro-code code {
+  display: flex;
+  flex-direction: column;
+  min-width: max-content;
+  font-family: var(--font-mono);
+}
+
+.code-block pre.astro-code .line {
+  display: block;
+  padding: 0 16px;
+  min-height: 1.62em;
+}
+
+.code-block pre.astro-code .line.line-highlighted {
+  background: var(--code-hl-bg);
+  box-shadow: inset 2px 0 0 var(--text);
+}
+
+/* Shiki dual-theme CSS variable binding (zero-JS theme switch) */
+.astro-code,
+.astro-code span {
+  color: var(--shiki-light);
+  font-style: var(--shiki-light-font-style);
+  font-weight: var(--shiki-light-font-weight);
+}
+
+[data-theme='dark'] .astro-code,
+[data-theme='dark'] .astro-code span {
+  color: var(--shiki-dark);
+  font-style: var(--shiki-dark-font-style);
+  font-weight: var(--shiki-dark-font-weight);
+}
+
+/* KaTeX & Typst Vector Math Polish (Match body prose size + Copy LaTeX) */
+.prose .katex {
+  font-size: 1em;
+}
+
+.math-block {
+  position: relative;
+  margin: 1.15em 0;
+}
+
+.math-block .katex-display {
+  margin: 0;
+}
+
+.katex-display,
+.typst-content math[display='block'] {
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 6px 0;
+  margin: 1.15em 0;
+  font-size: 1em;
+}
+
+.math-copy-btn {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  padding: 2px 7px;
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  background: var(--bg);
+  color: var(--text-muted);
+  font-family: var(--font-sans);
+  font-size: 0.7rem;
+  line-height: 1.45;
+  opacity: 0;
+  transition: opacity 0.15s ease, color 0.15s ease, border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.math-block:hover .math-copy-btn,
+.math-block:focus-within .math-copy-btn,
+.math-copy-btn.copied {
+  opacity: 1;
+}
+
+.math-copy-btn:hover {
+  color: var(--text);
+  border-color: var(--border-strong);
+  background: var(--surface);
+}
+
+.math-copy-btn.copied {
+  color: var(--bg);
+  background: var(--text);
+  border-color: var(--text);
+}
+
+@media (hover: none) {
+  .math-copy-btn {
+    opacity: 0.85;
+  }
+}
+
+.katex-copyable {
+  cursor: pointer;
+  border-radius: 3px;
+  padding: 0 2px;
+  transition: background-color 0.14s ease;
+}
+
+.katex-copyable:hover {
+  background: var(--surface);
+}
+
+.copy-toast {
+  position: fixed;
+  left: 50%;
+  bottom: 28px;
+  transform: translate(-50%, 8px);
+  z-index: 150;
+  padding: 6px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-strong);
+  background: var(--text);
+  color: var(--bg);
+  font-family: var(--font-sans);
+  font-size: 0.78rem;
+  line-height: 1.3;
+  letter-spacing: 0.01em;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.16s ease, transform 0.16s ease;
+}
+
+.copy-toast.is-visible {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+.typst-math-inline {
+  display: inline-flex;
+  align-items: baseline;
+  vertical-align: -0.14em;
+  margin: 0 0.08em;
+  color: var(--text);
+}
+
+.typst-math-inline svg {
+  display: block;
+}
+
+.typst-math-block {
+  display: flex;
+  justify-content: center;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 6px 0;
+  margin: 1.15em 0;
+  color: var(--text);
+}
+
+.typst-math-block svg {
+  display: block;
+  flex-shrink: 0;
+}
+
+.typst-content pre {
+  padding: 14px 16px;
+  max-height: calc(32 * 1.62em + 28px);
+  overflow: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-strong) transparent;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface) !important;
+  margin: 1.5em 0;
+}
+
+.typst-content pre code {
+  background: none;
+  border: none;
+  padding: 0;
+  font-size: 0.845rem;
+}
+
+/* Mermaid Blocks (Copy + Fold Header, Click Diagram for Fullscreen Zoom) */
+.mermaid-block {
+  position: relative;
+  margin: 1.1em 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  overflow: hidden;
+}
+
+.mermaid-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  height: 32px;
+  padding: 0 10px 0 14px;
+  border-bottom: 1px solid var(--border);
+  background: var(--bg);
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  cursor: pointer;
+  user-select: none;
+  transition: background-color 0.15s ease;
+}
+
+.mermaid-header:hover {
+  background: var(--surface);
+}
+
+.mermaid-body {
+  padding: 18px 16px;
+  overflow-x: auto;
+  text-align: center;
+}
+
+.mermaid-svg-wrap {
+  cursor: zoom-in;
+}
+
+.mermaid-block.is-folded .mermaid-body {
+  display: none;
+}
+
+.mermaid-block.is-folded .code-collapsed-bar {
+  display: block;
+}
+
+.mermaid-block pre.mermaid {
+  margin: 0;
+  padding: 0;
+  background: transparent !important;
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+
+.mermaid-block svg {
+  margin: 0 auto;
+  height: auto;
+}

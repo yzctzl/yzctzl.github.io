@@ -197,6 +197,13 @@ function processTypstHtml(rawHtml, title) {
   // Wrap bare <table> in .table-wrap for horizontal scroll
   body = body.replace(/<table\b([\s\S]*?)<\/table>/gi, '<div class="table-wrap"><table$1</table></div>');
 
+  // Make Typst html.frame math SVGs adapt seamlessly to light/dark themes via currentColor
+  body = body.replace(
+    /(<(?:span|div)\s+class="typst-math-(?:inline|block)">)([\s\S]*?)(<\/(?:span|div)>)/gi,
+    (_m, open, inner, close) =>
+      `${open}${inner.replace(/\b(fill|stroke)="#000000"/gi, '$1="currentColor"')}${close}`
+  );
+
   const plainText = stripTags(body);
   return { html: body, headings, plainText };
 }
@@ -272,28 +279,50 @@ function main() {
 
     if (meta.mode === 'html') {
       const tmpHtml = path.join(os.tmpdir(), `typst-${meta.slug.replace(/\//g, '_')}.html`);
-      // Try with `--features html` first (Typst 0.13-0.15), fallback without flag
-      let htmlRes = runTypst(typstInfo.bin, [
-        'compile',
-        '--root',
-        POSTS_DIR,
-        '--features',
-        'html',
-        '--format',
-        'html',
-        absFile,
-        tmpHtml,
-      ]);
-      if (!htmlRes.ok && /unexpected argument '--features'/i.test(htmlRes.stderr)) {
+      const tmpTyp = path.join(path.dirname(absFile), `.__html_math_${path.basename(absFile)}`);
+      const mathPreamble = [
+        '#show math.equation: it => context {',
+        '  if target() == "html" {',
+        '    if it.block {',
+        '      html.elem("div", attrs: (class: "typst-math-block"), html.frame({ set text(size: 12pt); it }))',
+        '    } else {',
+        '      html.elem("span", attrs: (class: "typst-math-inline"), html.frame({ set text(size: 11.4pt); it }))',
+        '    }',
+        '  } else {',
+        '    it',
+        '  }',
+        '}',
+        '',
+      ].join('\n');
+
+      let htmlRes = { ok: false, stdout: '', stderr: '' };
+      try {
+        fs.writeFileSync(tmpTyp, mathPreamble + src, 'utf-8');
+        // Try with `--features html` first (Typst 0.13-0.15), fallback without flag
         htmlRes = runTypst(typstInfo.bin, [
           'compile',
           '--root',
           POSTS_DIR,
+          '--features',
+          'html',
           '--format',
           'html',
-          absFile,
+          tmpTyp,
           tmpHtml,
         ]);
+        if (!htmlRes.ok && /unexpected argument '--features'/i.test(htmlRes.stderr)) {
+          htmlRes = runTypst(typstInfo.bin, [
+            'compile',
+            '--root',
+            POSTS_DIR,
+            '--format',
+            'html',
+            tmpTyp,
+            tmpHtml,
+          ]);
+        }
+      } finally {
+        fs.rmSync(tmpTyp, { force: true });
       }
 
       if (htmlRes.ok && fs.existsSync(tmpHtml)) {

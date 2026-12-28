@@ -1,3 +1,5 @@
+# GitHub Pages 自动化构建与部署流水线（推送 main 分支触发；不触碰旧 gh-pages 备份分支）
+# 全部官方 Action 已升级至原生 Node.js 24 支持版本，消除 Node 20 弃用告警。
 name: Build and Deploy Blog to GitHub Pages
 
 on:
@@ -19,8 +21,9 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
+          # 拉取完整提交历史，确保无 Frontmatter 裸文档可从 Git 历史推算发布日期
           fetch-depth: 0
 
       - name: Setup Bun
@@ -50,10 +53,10 @@ jobs:
         run: bun run build
 
       - name: Configure GitHub Pages
-        uses: actions/configure-pages@v5
+        uses: actions/configure-pages@v6
 
       - name: Upload Pages artifact
-        uses: actions/upload-pages-artifact@v3
+        uses: actions/upload-pages-artifact@v5
         with:
           path: ./dist
 
@@ -66,4 +69,4 @@ jobs:
     steps:
       - name: Deploy to GitHub Pages
         id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5

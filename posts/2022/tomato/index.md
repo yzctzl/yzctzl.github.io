@@ -4,6 +4,7 @@ date: 2022-04-16
 tags: ["AV", "Android", "DES", "HEVC"]
 aliases: ["/2022/tomato/"]
 featured: true
+description: "针对加密 RTMP 直播串流的 Android 逆向全链路笔记：从免费版梆梆加固使用 VMOS 与反射大师脱壳、AXMLPrinter2 还原清单文件入手，借助 Fiddler/Burp 抓包排查海量干扰请求，深入拆解 CustomGson、AppSecretUtil 与 IjkMediaPlayer 通信参数，最终在 libfqffmpeg 中定位 DES 密钥与 HEVC 加密 FLV 解密算法。"
 ---
 
 不是因为这个平台有多优秀，是因为平台的 rtmp 串流是经过某种方式加密的，没法直接观看。

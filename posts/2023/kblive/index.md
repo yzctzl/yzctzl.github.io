@@ -4,6 +4,7 @@ date: 2023-04-08
 tags: ["Android", "Dart", "Flutter", "Reverse", "IDA"]
 aliases: ["/2023/KBLive/"]
 featured: true
+description: "以老版本 Flutter 开发的直播盒子应用 𝘚 为实战样本，从 Dart VM 运行机制、ARM32/AARCH64 寄存器约定、快照结构与自定义 ABI 切入，系统梳理版本识别、符号重命名、Object Pool 对象池还原与 BoringSSL/reFlutter 抓包方法，并结合 Frida Hook 与 IDA 动态调试完整拆解核心加解密函数。"
 ---
 
 Flutter 是 Google 发布的一个跨平台的框架，其基于 Dart 语言，运行于 [Dart VM](https://mrale.ph/dartvm/) 中，其中的寄存器有自定义的使用规则、还有自定义 ABI、自定义的 Stack 等，加上其目前处于快速发展阶段，变更频繁，导致逆向非常困难。

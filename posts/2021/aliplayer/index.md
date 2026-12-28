@@ -4,6 +4,7 @@ date: 2021-04-16
 tags: ["crawler", "Web", "JSVMP"]
 aliases: ["/2021/aliplayer/"]
 featured: true
+description: "面向阿里云 Web 播放器 aliplayer 2.9.x 私有加密机制的深度逆向拆解：利用浏览器 Overrides 本地覆盖调试并追踪 m3u8/ts 加载调用栈，硬核单步剖析 jsvmportal 与 jsvm_this_run 虚拟机指令流中的状态转移与关键字符串生成，逐步还原 playauth、Rand、Signature 等请求参数及最终 ts 分片解密完整流程。"
 ---
 
 今天我要写个大一点的——aliplayer，这货说难也不难，可说简单也不简单，至少是个体力活，下面一点点来。

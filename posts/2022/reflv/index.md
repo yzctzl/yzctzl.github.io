@@ -4,6 +4,7 @@ date: 2022-12-01
 tags: ["AV", "FFmpeg", "Live", "FLV"]
 aliases: ["/2022/ReFLV/"]
 featured: true
+description: "对照官方规范系统剖析 FLV 容器的语法语义、File Header、Tag 结构、DTS/CTS 时间戳、NALU 封装以及 HEVC/AV1/Opus 扩展编码，并沿着 FFmpeg Demuxer、Parser、Decoder、Filter 与自定义实现全链路，结合实例 N、F、D、L 等多个 Android 魔改加密样本完成逆向定位与无损解密还原。"
 ---
 
 ## FLV：不许动手动脚

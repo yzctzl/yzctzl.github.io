@@ -4,6 +4,7 @@ date: 2022-05-31
 tags: ["Android", "Flutter", "Smali"]
 aliases: ["/2022/QC3/"]
 featured: true
+description: "记录行业内拥有两百余个套壳分支的 Android Flutter 直播应用 QC 的完整逆向实战历程：从排查 BoringSSL 证书校验走过的弯路说起，逐步拆解 Java 层三段式简易 Dex 壳脱壳、阿里游戏盾插件通信、Frida Hook okio.ByteString 抓取明文载荷与过滤器分析，最终汇总为可复用的自动化脚本。"
 ---
 
 ![](https://github-readme-stats.vercel.app/api/pin/?username=yzctzl&repo=QC3&show_owner=true)

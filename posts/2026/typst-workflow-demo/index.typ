@@ -1,7 +1,7 @@
 // @title: Typst 双输出工作流：一份源码，同步生成网页正文与原版 PDF
 // @date: 2026-12-27
 // @tags: Typst, 排版, PDF, 工程实践
-// @description: 演示将 .typ 文档直接放入 posts/ 目录后，由构建脚本自动输出响应式黑白 HTML 正文与可下载的原版 PDF。
+// @description: 完整演示将 .typ 源文件直接放入 posts/ 目录后的双输出构建流水线：云端 CI 在构建期同步产出适合打印存档的原版排版 PDF 与纯黑白响应式 HTML 网页正文，内置矢量级数学公式渲染、自动目录提取与原版 PDF 下载入口，并支持按需切换 svg 矢量页或 pdf 内嵌模式以适配复杂版面。
 // @featured: true
 // @mode: html
 

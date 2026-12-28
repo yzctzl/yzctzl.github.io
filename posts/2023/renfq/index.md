@@ -4,6 +4,7 @@ date: 2023-03-31
 tags: ["AV", "FFmpeg", "Live", "FLV"]
 aliases: ["/2023/ReNFQ/"]
 featured: true
+description: "跟进实例 F 客户端全面重构至 Flutter 并新增 Web 端后的新版 FLV 加密方案变动：结合 Wireshark 与 Web 抓包对比新旧 Tag Header 与加密负载结构，借由 Frida 回溯魔改 ijkplayer/FFmpeg 解复用前置逻辑与 RTMP 协议交互细节，快速定位校验变更并恢复 ReFLV 自动化解密支持。"
 ---
 
 ## 起因

@@ -2,7 +2,7 @@
 title: "新博客排版、公式、代码与图表能力验收指南"
 date: 2026-12-27
 tags: ["Blog", "Markdown", "KaTeX", "Mermaid", "Typst"]
-description: "展示全新自研黑白极简博客的写作工作流：LaTeX 公式、中英 2:1 对齐代码与行高亮、三线学术表格、按需暗夜自适应 Mermaid 图表以及独立单页发布。"
+description: "全面展示全新自研黑白极简博客引擎的完整写作工作流与排版规范：涵盖构建期静态 KaTeX 数学公式渲染与货币符号防误触、中英 2:1 严格等宽代码与行高亮折叠、学术论文三线表格、按需加载并自适应日夜主题的 Mermaid 矢量图表，以及零样式干扰的独立单页发布与云端自动部署方案。"
 featured: true
 ---
 
@@ -55,13 +55,13 @@ int parse_tag_header(const uint8_t *buf, size_t len, FlvTagHeader *out) {
 下面这段 ASCII 框图混合了中文字符与半角符号，在 2:1 严格等宽字体下每一列竖线均应像素级对齐：
 
 ```text title="pipeline-ascii.txt"
-+------------------+        +------------------+        +------------------+
-|  posts/ 源目录   | -----> |  GitHub Actions  | -----> |   GitHub Pages   |
-|  .md / .typ / 图 |        |  Typst + Astro   |        |  yzctzl.github   |
-+------------------+        +------------------+        +------------------+
-         |                           |                           |
-         v                           v                           v
-  零本地编译写作              Pagefind 中文索引           standalone/ 独立页
+┌────────────────────┐        ┌────────────────────┐        ┌────────────────────┐
+│   posts/ 源目录/   │ ─────▶ │   GitHub Actions   │ ─────▶ │    GitHub Pages    │
+│  .md / .typ / 配图 │        │  Typst + Astro CI  │        │  yzctzl.github.io  │
+└────────────────────┘        └────────────────────┘        └────────────────────┘
+          │                             │                             │
+          ▼                             ▼                             ▼
+    零本地编译写作              Pagefind 中文索引             standalone/ 独立页
 ```
 
 ## 三、论文式三线表格

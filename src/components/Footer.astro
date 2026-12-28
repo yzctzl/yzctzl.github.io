@@ -5,7 +5,12 @@ const year = new Date().getFullYear();
 
 <footer class="site-footer">
   <div class="footer-inner">
-    <span class="footer-copy">© 2020–{year} {SITE.author}</span>
+    <span class="footer-copy">
+      © 2020–{year} {SITE.author} ·
+      <a href={SITE.license.url} target="_blank" rel="license noopener noreferrer">
+        {SITE.license.name}
+      </a>
+    </span>
     <div class="footer-links">
       <a href={`mailto:${SITE.email}`}>Email</a>
       <a href={SITE.telegram} target="_blank" rel="noopener noreferrer">Telegram ↗</a>

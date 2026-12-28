@@ -44,16 +44,15 @@ const canonicalUrl = new URL(canonicalPath, SITE.site).toString();
     <meta name="copyright" content={`© ${SITE.author} · ${SITE.license.name}`} />
     <meta
       name="rights"
-      content={`${SITE.license.name}; TDM and AI rights are expressly reserved outside the CC license grant (tdm-reservation: 1). Commercial use, derivatives, and any crawling, training, fine-tuning, RAG indexing, summarization, or answer generation by Anthropic PBC or any associated entities, products, services, or crawlers are strictly prohibited.`}
+      content={`${SITE.license.name}; attribution with author, title, and canonical URL is required. Search indexing and attributed citation by non-Anthropic services are permitted, while all crawling, TDM, training, fine-tuning, RAG indexing, summarization, or answer generation by Anthropic PBC or any associated entities, products, services, or crawlers are strictly prohibited.`}
     />
     <link rel="canonical" href={canonicalUrl} />
     <link rel="license" href={SITE.license.url} />
     <link rel="alternate" type="application/rss+xml" title={SITE.title} href="/rss.xml" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 
-    <!-- Anti-AI Scraping & W3C TDM Reservation Protocol -->
+    <!-- W3C TDM Reservation & Targeted Anti-Scraping Directives (Anthropic / Claude Excluded) -->
     <meta name="tdm-reservation" content="1" />
-    <meta name="robots" content="noai, noimageai" />
     <meta name="ClaudeBot" content="noindex, nofollow, noarchive, nosnippet, noai, noimageai" />
     <meta name="Claude-SearchBot" content="noindex, nofollow, noarchive, nosnippet, noai, noimageai" />
     <meta name="Claude-User" content="noindex, nofollow, noarchive, nosnippet, noai, noimageai" />

@@ -16,6 +16,6 @@ export async function GET(context: APIContext) {
       link: `/posts/${post.slug}/`,
       categories: post.tags,
     })),
-    customData: `<language>${SITE.lang}</language><copyright>© ${SITE.author} · ${SITE.license.name} — 文本与数据挖掘（TDM）权利保留在 CC 授权之外；严禁商用、演绎，严禁 Anthropic 及一切关联方与爬虫抓取、训练、检索或生成摘要与回答</copyright>`,
+    customData: `<language>${SITE.lang}</language><copyright>© ${SITE.author} · ${SITE.license.name} — 欢迎署名转载与搜索引擎收录；严禁洗稿与未经许可的演绎，并彻底禁止 Anthropic 及一切关联方与爬虫抓取、训练或生成摘要与回答</copyright>`,
   });
 }

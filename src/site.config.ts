@@ -65,9 +65,9 @@ export const SITE: SiteConfig = {
     url: 'https://intridim.com',
   },
   license: {
-    name: 'CC BY-NC-ND 4.0',
-    fullName: '署名—非商业性使用—禁止演绎 4.0 国际许可协议',
-    url: 'https://creativecommons.org/licenses/by-nc-nd/4.0/deed.zh-hans',
+    name: 'CC BY-ND 4.0',
+    fullName: '署名—禁止演绎 4.0 国际许可协议',
+    url: 'https://creativecommons.org/licenses/by-nd/4.0/deed.zh-hans',
   },
   giscus: {
     enabled: true,

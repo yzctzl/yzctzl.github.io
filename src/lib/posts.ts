@@ -4,7 +4,8 @@
  * 设计要点：
  * - 统一合并 Astro Content Collection（`.md`）与 `scripts/build-typst.mjs` 产出的 `src/generated/typst/index.json`；
  * - 日期格式化统一使用 UTC（`getUTCFullYear` / `getUTCMonth` / `getUTCDate`），避免本地与 GitHub Actions 时区差异导致日期偏移一天；
- * - 首页仅筛选 `featured === true` 的文章，归档与标签页自动包含全量非草稿文章。
+ * - 首页仅筛选 `featured === true` 的文章，归档与标签页自动包含全量可见（非 `draft` 且非 `hidden`）文章；
+ * - 标记 `hidden: true` 的文章保留在仓库 `posts/` 中，但不会生成站点页面，也不会出现在列表、标签、归档、RSS、Sitemap 或搜索索引中。
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -27,6 +28,7 @@ export interface TypstArtifact {
   categories: string[];
   aliases: string[];
   draft?: boolean;
+  hidden?: boolean;
   featured?: boolean;
   mode: 'html' | 'svg' | 'pdf';
   pdfUrl?: string;
@@ -137,7 +139,7 @@ function loadTypstPosts(): UnifiedPost[] {
   try {
     const raw = JSON.parse(fs.readFileSync(TYPST_INDEX_PATH, 'utf-8')) as TypstArtifact[];
     return raw
-      .filter((item) => !item.draft)
+      .filter((item) => !item.draft && !item.hidden)
       .map((item) => ({
         kind: 'typst' as const,
         slug: item.slug,
@@ -163,7 +165,7 @@ export async function getAllPosts(): Promise<UnifiedPost[]> {
   const mdPosts: UnifiedPost[] = [];
 
   for (const entry of mdEntries) {
-    if (entry.data.draft) continue;
+    if (entry.data.draft || entry.data.hidden) continue;
 
     const rawBody = entry.body || '';
     const slug = deriveSlug(entry.id, entry.data.slug);

@@ -1,6 +1,7 @@
 ---
 title: "Book: Hands-on ML with Sklearn & TF (pdf/epub)"
 date: 2017-06-08
+hidden: true
 tags: ["ML", "Reading"]
 description: "《Hands-On Machine Learning with Scikit-Learn and TensorFlow》PDF/EPUB 清晰插图整理版与官方勘误链接。"
 ---

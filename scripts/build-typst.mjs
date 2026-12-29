@@ -59,6 +59,7 @@ function parseMetadata(src, relPath) {
     aliases: [],
     slug: '',
     draft: false,
+    hidden: false,
     featured: false,
     mode: 'html',
   };
@@ -77,6 +78,7 @@ function parseMetadata(src, relPath) {
     else if (key === 'aliases') meta.aliases = val.split(',').map((s) => s.trim()).filter(Boolean);
     else if (key === 'slug') meta.slug = val;
     else if (key === 'draft') meta.draft = val === 'true';
+    else if (key === 'hidden') meta.hidden = val === 'true';
     else if (key === 'featured' || key === 'home') meta.featured = val === 'true';
     else if (key === 'mode' && ['html', 'svg', 'pdf'].includes(val.toLowerCase())) {
       meta.mode = val.toLowerCase();
@@ -250,6 +252,10 @@ function main() {
     const relPath = path.relative(POSTS_DIR, absFile).replace(/\\/g, '/');
     const src = fs.readFileSync(absFile, 'utf-8');
     const meta = parseMetadata(src, relPath);
+    if (meta.draft || meta.hidden) {
+      console.log(`[typst] Skipping ${relPath} (${meta.hidden ? 'hidden' : 'draft'})`);
+      continue;
+    }
     const outAssetDir = path.join(PUBLIC_TYPST_DIR, meta.slug);
     fs.mkdirSync(outAssetDir, { recursive: true });
 
@@ -386,6 +392,7 @@ function main() {
       categories: meta.categories,
       aliases: meta.aliases,
       draft: meta.draft,
+      hidden: meta.hidden,
       featured: meta.featured,
       mode: meta.mode,
       pdfUrl,

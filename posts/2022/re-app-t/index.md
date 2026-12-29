@@ -1,10 +1,9 @@
 ---
-title: "番茄社区逆向分析"
+title: "实例 T：某直播社区 App 协议与加密流逆向分析"
 date: 2022-04-16
 tags: ["AV", "Android", "DES", "HEVC"]
-aliases: ["/2022/tomato/"]
 featured: true
-description: "针对加密 RTMP 直播串流的 Android 逆向全链路笔记：从免费版梆梆加固使用 VMOS 与反射大师脱壳、AXMLPrinter2 还原清单文件入手，借助 Fiddler/Burp 抓包排查海量干扰请求，深入拆解 CustomGson、AppSecretUtil 与 IjkMediaPlayer 通信参数，最终在 libfqffmpeg 中定位 DES 密钥与 HEVC 加密 FLV 解密算法。"
+description: "针对加密 RTMP 直播串流的 Android 逆向全链路笔记：从免费版梆梆加固使用 VMOS 与反射大师脱壳、AXMLPrinter2 还原清单文件入手，借助 Fiddler/Burp 抓包排查海量干扰请求，深入拆解 CustomGson、AppSecretUtil 与 IjkMediaPlayer 通信参数，最终在魔改的 FFmpeg 动态库中定位 DES 密钥与 HEVC 加密 FLV 解密算法。"
 ---
 
 不是因为这个平台有多优秀，是因为平台的 rtmp 串流是经过某种方式加密的，没法直接观看。
@@ -12,10 +11,6 @@ description: "针对加密 RTMP 直播串流的 Android 逆向全链路笔记：
 因为 apk 加了个梆梆加固，首先脱壳。
 
 ## 脱壳
-
-### 关于app
-
-从[地址发布页](https://gist.github.com/priddlexljpgl38/3d5fc30487ba6878103571e689da86a9)中选个地址，更换为安卓的UA之后就能下载了。
 
 ### 反射大师/DexInjector
 
@@ -25,19 +20,11 @@ description: "针对加密 RTMP 直播串流的 Android 逆向全链路笔记：
 
 反射大师中长按`写出DEX`就能一次性生成数个`DEX`了。
 
-通过尝试发现反射大师十个很好用的工具，对于梆梆加固和360加固的免费版，都能起到比较好的脱壳。
+通过尝试发现反射大师是个很好用的工具，对于梆梆加固和360加固的免费版，都能起到比较好的脱壳。
 
-那如果用了企业版怎么办？举报！
+若目标使用了企业版加固，该方案便不再适用。
 
 最开始用的是`frida`的一些脚本，发现只要一启动脚本，该壳就会闪退，遂放弃。
-
-![refselect.png](./refselect.png)
-
-![refstart.png](./refstart.png)
-
-![refdex.png](./refdex.png)
-
-![refdexdump.png](./refdexdump.png)
 
 ### AndroidManifest
 
@@ -46,16 +33,16 @@ description: "针对加密 RTMP 直播串流的 Android 逆向全链路笔记：
 [AXMLPrinter2.jar](https://code.google.com/archive/p/android4me/downloads) 这个工具会解决这个问题。
 
 ```bash
-java -jar AXMLPrinter2.jar 001_A007_3.4.2.1\AndroidManifest.xml > tomato\AndroidManifest.xml
+java -jar AXMLPrinter2.jar app\AndroidManifest.xml > out\AndroidManifest.xml
 ```
 
 ## 抓包分析
 
-分别使用 Fiddler 和 Burp Suite 抓包。从结果上来看，tmt 的服务与 xdj 比起来显得有点不易懂。
+分别使用 Fiddler 和 Burp Suite 抓包。从抓包结果上来看，实例 T 的服务端接口设计显得比较复杂。
 
 最明显的是充斥着满屏的错误，各种不可访问资源请求，Error/404 等等。
 
-从这一堆垃圾中，有两个地址很显著：`api.zhengjianyj.com` 和 `down.tsfsb.com`。
+从这一堆垃圾中，有两个地址很显著：`live-api.example.com` 和 `cdn.example.com`。
 
 前者更多的是处理一些信息，后者则是一些头像，动图之类的资源，后者是明文传输，前者是 `key`,`data` 同时传输的加密格式。
 
@@ -73,24 +60,24 @@ java -jar AXMLPrinter2.jar 001_A007_3.4.2.1\AndroidManifest.xml > tomato\Android
 
 #### api请求解密
 
-首先在 `AndroidManifest.xml` 中找到关于 `tomato`/`live` 的 `Activity`。
+首先在 `AndroidManifest.xml` 中找到关于 `live` 相关的 的 `Activity`。
 
-出现了一个`com.tomatolive.library.ui.activity.live.TomatoLiveActivity`
+出现了一个`com.example.live.library.ui.activity.live.AppLiveActivity`
 
 ```java
-public class TomatoLiveActivity extends BaseActivity<BasePresenter> implements TomatoLiveFragment.OnFragmentInteractionListener {
-    @Override // com.tomatolive.library.ui.activity.live.TomatoLiveFragment.OnFragmentInteractionListener
+public class AppLiveActivity extends BaseActivity<BasePresenter> implements AppLiveFragment.OnFragmentInteractionListener {
+    @Override // com.example.live.library.ui.activity.live.AppLiveFragment.OnFragmentInteractionListener
     public void updateLiveRoomInfo() {
-        TomatoLiveSDK.getSingleton().onAllLiveListUpdate(bindToLifecycle(), new ResultCallBack<List<LiveEntity>>() {
-            /* class com.tomatolive.library.ui.activity.live.TomatoLiveActivity.AnonymousClass3 */
+        AppLiveSDK.getSingleton().onAllLiveListUpdate(bindToLifecycle(), new ResultCallBack<List<LiveEntity>>() {
+            /* class com.example.live.library.ui.activity.live.AppLiveActivity.AnonymousClass3 */
 
-            @Override // com.tomatolive.library.http.ResultCallBack
+            @Override // com.example.live.library.http.ResultCallBack
             public void onError(int i, String str) {
             }
 
             public void onSuccess(List<LiveEntity> list) {
-                TomatoLiveActivity.this.mLiveList = new ArrayList(list);
-                TomatoLiveActivity.this.mPagerAdapter.notifyDataSetChanged();
+                AppLiveActivity.this.mLiveList = new ArrayList(list);
+                AppLiveActivity.this.mPagerAdapter.notifyDataSetChanged();
             }
         });
     }
@@ -98,15 +85,15 @@ public class TomatoLiveActivity extends BaseActivity<BasePresenter> implements T
 
 之所以这一段引人注目而不是其他的，我想应该是看它有个完整的请求，获取了的结果进行订阅，那其中一定应该有解码。
 
-那下面接着看 `TomatoLiveSDK`
+那下面接着看 `AppLiveSDK`
 
 ```java
-public class TomatoLiveSDK {
+public class AppLiveSDK {
     public static class SingletonHolder {
-        private static final TomatoLiveSDK INSTANCE = new TomatoLiveSDK();
+        private static final AppLiveSDK INSTANCE = new AppLiveSDK();
     }
 
-    private TomatoLiveSDK() {
+    private AppLiveSDK() {
         this.ENCRYPT_API_KEY = ConstantUtils.ENCRYPT_FILE_KEY;
         // ConstantUtils.ENCRYPT_FILE_KEY 就是RSA的私钥
     }
@@ -118,17 +105,17 @@ public class TomatoLiveSDK {
     public void onAllLiveListUpdate(LifecycleTransformer lifecycleTransformer, ResultCallBack<List<LiveEntity>> resultCallBack) {
         if (AppUtils.isApiService()) {
             Observable<R> observeOn = ApiRetrofit.getInstance().getApiService().getAllListService(new RequestParams().getPageListParams(1, 40)).map(new ServerResultFunction<HttpResultPageModel<LiveEntity>>(this) {
-                /* class com.tomatolive.library.TomatoLiveSDK.AnonymousClass35 */
+                /* class com.example.live.library.AppLiveSDK.AnonymousClass35 */
             }).onErrorResumeNext(new HttpResultFunction()).subscribeOn(Schedulers.io()).observeOn(Schedulers.io());
             if (lifecycleTransformer != null) {
                 observeOn.compose(lifecycleTransformer);
             }
             observeOn.subscribe(new Consumer() {
-                /* class com.tomatolive.library.$$Lambda$TomatoLiveSDK$DatQA3QcolUJn_L_jJkT0gUuuug */
+                /* class com.example.live.library.$$Lambda$AppLiveSDK$DatQA3QcolUJn_L_jJkT0gUuuug */
 
                 @Override // io.reactivex.functions.Consumer
                 public final void accept(Object obj) {
-                    TomatoLiveSDK.lambda$onAllLiveListUpdate$1(ResultCallBack.this, (HttpResultPageModel) obj);
+                    AppLiveSDK.lambda$onAllLiveListUpdate$1(ResultCallBack.this, (HttpResultPageModel) obj);
                 }
             });
         }
@@ -200,7 +187,7 @@ public class ApiRetrofit {
 
 所以在这里无疑是非常重要的了！
 
-下面先看下别的，应该可以猜到，`com.tomatolive.library.http.ApiService.java`应该是一个集合了各种请求的类。
+下面先看下别的，应该可以猜到，`com.example.live.library.http.ApiService.java`应该是一个集合了各种请求的类。
 
 想要查看各种请求或者查看 site map，直接到该类中。
 
@@ -291,7 +278,7 @@ public interface ApiService {
 
 最后一行就是了，传入一个 map 返回一个 Observable，然后就可以对这个 Observable 在观察了。
 
-这就和最开始在`TomatoLiveSDK`中看到对上了。
+这就和最开始在`AppLiveSDK`中看到对上了。
 
 下面再看最关键的`CustomGsonConverterFactory.java`
 
@@ -353,7 +340,7 @@ public class CustomGsonResponseBodyConverter<T> implements Converter<ResponseBod
         public String key;
 
         public String getJsonData() throws Exception {
-            return EncryptUtil.DESDecrypt(EncryptUtil.RSADecrypt(TomatoLiveSDK.getSingleton().ENCRYPT_API_KEY, this.key), this.data);
+            return EncryptUtil.DESDecrypt(EncryptUtil.RSADecrypt(AppLiveSDK.getSingleton().ENCRYPT_API_KEY, this.key), this.data);
         }
     }
 }
@@ -473,7 +460,7 @@ f.close()
 
 ### AppSecretUtil
 
-昨天已经分析了直播的api加密，都在`com.tomatolive`这个类中，用到的加密是RSA和DES3。
+昨天已经分析了直播的api加密，都在`com.example.live`这个类中，用到的加密是RSA和DES3。
 
 今天准备先干掉flv的加密来着，但没找到头绪，决定先干`首页/游戏/papa`的各种 api。
 
@@ -569,11 +556,11 @@ public class AppSecretUtil {
 那就首先来看一下`encodePath`都是谁调用的。
 
 ```java
-@HttpRequest(builder = TomatoParamsBuilder.class, host = "http://www.fanqie345.com", path = "xxx")
-public class TomatoParams extends RequestParams {
+@HttpRequest(builder = AppParamsBuilder.class, host = "https://club-api.example.com", path = "xxx")
+public class AppParams extends RequestParams {
     private String path;
 
-    public TomatoParams(String str, String str2, int i) {
+    public AppParams(String str, String str2, int i) {
         super(str + AppSecretUtil.encodePath(str2));
         this.path = str2;
         int i2 = i * 1000;
@@ -581,36 +568,36 @@ public class TomatoParams extends RequestParams {
         setConnectTimeout(i2);
     }
 
-    public <T> Callback.Cancelable post(TomatoCallback tomatoCallback) {
+    public <T> Callback.Cancelable post(AppCallback appCallback) {
         try {
             init();
         } catch (Throwable th) {
             th.printStackTrace();
         }
-        return x.http().post(this, tomatoCallback);
+        return x.http().post(this, appCallback);
     }
 }
 ```
 
-再来看一下`TomatoParams`都被谁使用了，通过搜索发现有很多的view或者fragement，基本可以确定，这就是路径的编码算法。
+再来看一下`AppParams`都被谁使用了，通过搜索发现有很多的view或者fragement，基本可以确定，这就是路径的编码算法。
 
 ```java
 private void shield(int i, int i2) {
-    TomatoParams tomatoParams = new TomatoParams(DomainServer.getInstance().getServerUrl(), "/app/record/shield/add");
-    tomatoParams.addParameter("createMemberId", Integer.valueOf(DBUtil.getMemberId()));
-    tomatoParams.addParameter("type", Integer.valueOf(i));
+    AppParams appParams = new AppParams(DomainServer.getInstance().getServerUrl(), "/app/record/shield/add");
+    appParams.addParameter("createMemberId", Integer.valueOf(DBUtil.getMemberId()));
+    appParams.addParameter("type", Integer.valueOf(i));
     if (i == 1) {
-        tomatoParams.addParameter("memberId", Integer.valueOf(this.postList.getMemberId()));
+        appParams.addParameter("memberId", Integer.valueOf(this.postList.getMemberId()));
     } else if (i == 2) {
-        tomatoParams.addParameter("articleId", Integer.valueOf(this.postList.getId()));
+        appParams.addParameter("articleId", Integer.valueOf(this.postList.getId()));
     }
-    tomatoParams.post(new TomatoCallback((ResponseObserver) this, 1, (Class) null, i, i2));
+    appParams.post(new AppCallback((ResponseObserver) this, 1, (Class) null, i, i2));
 }
 ```
 
 大部分调用的方式都是类似的，最开始是编码请求路径，然后自定义的添加一些头部的参数，然后用`post`发出请求。
 
-这里注意：`TomatoCallback`这个方法是用来处理返回的数据的。这很重要。
+这里注意：`AppCallback`这个方法是用来处理返回的数据的。这很重要。
 
 下面来看一下`encodePath`的加密过程吧。
 
@@ -634,7 +621,7 @@ public class AESUtil {
 
 #### DomainRequest
 
-通过刚才调查是谁调用了`TomatoParams`发现了一个很有意思的方法：`DomainServer.getInstance().getServerUrl()`
+通过刚才调查是谁调用了`AppParams`发现了一个很有意思的方法：`DomainServer.getInstance().getServerUrl()`
 
 根据字面意思，这应该是获取服务器地址的方法。来看一下：
 
@@ -689,7 +676,7 @@ public class DomainRequest {
 
     public boolean decrypt(String str, String str2, ArrayList<DomainUrl> arrayList) {
         try {
-            String decryptAES = AESUtil.decryptAES(str2, "WTSecret81234512");
+            String decryptAES = AESUtil.decryptAES(str2, "<REDACTED_AES_KEY>");
             if (TextUtils.isEmpty(decryptAES)) {
                 LogUtil.e("解密：domainType = " + str + ", 没有获取到加密数据");
                 return false;
@@ -720,20 +707,20 @@ public class DomainRequest {
 
 好了，终于知道最开始第一条请求的数据该如何解密了，但后面还带有一个整数，这个数代表该服务器的权重。
 
-#### TomatoCallback
+#### AppCallback
 
 既然存在对路径的编码，那自然调用它的应该是请求的方法，有了请求的方法，在沿线估计就可以找到解密服务器响应的方法。
 
 就是上面这种思路帮助我在这篇代码中找到需要的加密和解密方式。
 
-再来看`TomatoParams.post()`这个方法的调用，这个方法带一个参数，用于回调。
+再来看`AppParams.post()`这个方法的调用，这个方法带一个参数，用于回调。
 
-回调方法的用途便是处理服务器返回的数据，在众多`TomatoParams`的调用中，一个回调类被频繁使用。
+回调方法的用途便是处理服务器返回的数据，在众多`AppParams`的调用中，一个回调类被频繁使用。
 
-来看一下`TomatoCallback`
+来看一下`AppCallback`
 
 ```java
-public class TomatoCallback<T> implements Callback.CommonCallback<String>, RequestInterceptListener {
+public class AppCallback<T> implements Callback.CommonCallback<String>, RequestInterceptListener {
     public void onSuccess(String str) {
         String str2;
         String str3;
@@ -828,7 +815,7 @@ class Appdec:
             return plain
 
     def decodedomain(self, encdata):
-        key = b'WTSecret81234512'
+        key = b'<REDACTED_AES_KEY>'
         iv = b'16-Bytes--String'
         cipher = AES.new(key, AES.MODE_CBC, iv)
         bencdata = b64decode(bytes(encdata, 'utf8'))
@@ -869,9 +856,9 @@ public class MainTabActivity extends BaseActivity implements ResponseObserver {
             if (fragment == null) {
                 this.liveTabFragment = LiveHomeFragment.newInstance();
                 beginTransaction.add(2131296852, this.liveTabFragment);
-                TomatoLiveSDKUtils.getSingleton().updateServerUrl();
-                TomatoLiveSDKUtils.getSingleton().initAnim();
-                TomatoLiveSDKUtils.getSingleton().loadOperationActivityDialog(this);
+                AppLiveSDKUtils.getSingleton().updateServerUrl();
+                AppLiveSDKUtils.getSingleton().initAnim();
+                AppLiveSDKUtils.getSingleton().loadOperationActivityDialog(this);
             } else {
                 beginTransaction.show(fragment);
             }
@@ -919,12 +906,12 @@ public class LiveHomeFragment extends BaseFragment<HomePresenter> implements IHo
 public class PlayManager {
     private void initIjkVideoView() {
         Observable.just(true).observeOn(Schedulers.io()).subscribeOn(Schedulers.io()).subscribe(new Consumer<Boolean>() {
-            /* class com.tomatolive.library.utils.live.PlayManager.AnonymousClass1 */
+            /* class com.example.live.library.utils.live.PlayManager.AnonymousClass1 */
 
             public void accept(Boolean bool) throws Exception {
                 try {
                     IjkMediaPlayer.loadLibrariesOnce(null);
-                    IjkMediaPlayer.native_profileBegin("libfqplayer.so");
+                    IjkMediaPlayer.native_profileBegin("libcustomplayer.so");
                 } catch (Exception e) {
                     e.printStackTrace();
                 }
@@ -1030,9 +1017,9 @@ public final class IjkMediaPlayer extends AbstractMediaPlayer{
                 if (ijkLibLoader == null) {
                     ijkLibLoader = sLocalLibLoader;
                 }
-                ijkLibLoader.loadLibrary("fqffmpeg");
-                ijkLibLoader.loadLibrary("fqsdl");
-                ijkLibLoader.loadLibrary("fqplayer");
+                ijkLibLoader.loadLibrary("customffmpeg");
+                ijkLibLoader.loadLibrary("customsdl");
+                ijkLibLoader.loadLibrary("customplayer");
                 mIsLibLoaded = true;
             }
         }
@@ -1088,11 +1075,11 @@ public static String signRequest(Request request, TreeMap<String, Object> treeMa
 	if (sb.indexOf("&") != -1) {
 		sb.deleteCharAt(sb.lastIndexOf("&"));
 	}
-	return MD5Utils.hash(TomatoLiveSDK.getSingleton().SIGN_API_KEY + "_" + sb.toString().toUpperCase());
+	return MD5Utils.hash(AppLiveSDK.getSingleton().SIGN_API_KEY + "_" + sb.toString().toUpperCase());
 }
 ```
 
-其中传入的参数 `treeMap` 是请求体， `SIGN_API_KEY` 是一个固定的字符串 `8zy8nbs9lyddx02slcz8ypmwcr2tlu72`
+其中传入的参数 `treeMap` 是请求体， `SIGN_API_KEY` 是一个固定的字符串 `<REDACTED_SIGN_API_KEY>`
 
 ### 请求实现
 
@@ -1107,7 +1094,7 @@ import string
 import hashlib
 import pytz
 
-SIGN_API_KEY = '8zy8nbs9lyddx02slcz8ypmwcr2tlu72'
+SIGN_API_KEY = '<REDACTED_SIGN_API_KEY>'
 deviceId = ''.join(random.choices(string.hexdigits + string.digits, k=16)).lower()
 user = {}
 openId = ''
@@ -1126,12 +1113,12 @@ def getsign(postdata=None):
     return sdict, sign
 
 def getheader():
-    header = {'deviceType': 'android', 'appId': '1', 'appKey': '016c6dd0-0531-4c7f-a531-52b76f0d366c',
+    header = {'deviceType': 'android', 'appId': '1', 'appKey': '<REDACTED_APP_KEY>',
               'osVersion': '10.0', 'sdkVersion': '3.4.1', 'deviceName': 'iphone11pm', 'Connection': 'Keep-Alive',
               'Content-Type': 'application/json; charset=UTF-8', 'User-Agent': 'okhttp/3.11.0', 'openId': openId}
     return header
 
-# https://api.hndwsm.com/tl/auth/userService/mobile/index/syncUserInfo2LiveModuleAndGetToken
+# https://live-api.example.com/tl/auth/userService/mobile/index/syncUserInfo2LiveModuleAndGetToken
 def sync():
     global openId, user
     header = {
@@ -1141,8 +1128,8 @@ def sync():
         'netStatus': 'WIFI',
         'versionNo': '342001201',
         'Connection': 'Keep-Alive'}
-    luser = requests.post('https://api.lck03.xyz/eStBMUNFTjZXWGxDcGswNnNIcnlkdjNpUExQTTZDWWQzd0Q0Nld'
-                          'XZ0xnST0BTVRZek5UYzNNRFV4TnpjM016TXhOdz09.do', data='', headers=header)
+    luser = requests.post('https://club-api.example.com/<REDACTED_ENC_PATH_PART1>'
+                          '<REDACTED_ENC_PATH_PART2>.do', data='', headers=header)
     luserj = luser.json()
     openId = str(luserj['data']['id'])
     puserj = {"isRisk": "0", "ntoken": luserj['data']['liveToken'], "userId": openId,
@@ -1151,7 +1138,7 @@ def sync():
     header = getheader()
     sdict, sign = getsign(puserj)
     header = {**header, 'sign': sign, **sdict, 'token': '', 'userId': ''}
-    ruser = requests.post('https://api.hndwsm.com/tl/auth/userService/mobile/index/syncUserInfo2LiveModuleAndGetToken',
+    ruser = requests.post('https://live-api.example.com/tl/auth/userService/mobile/index/syncUserInfo2LiveModuleAndGetToken',
                           json.dumps(puserj), headers=header)
     ruserj = ruser.json()
     ad = Appdec()
@@ -1160,13 +1147,13 @@ def sync():
     print(uj)
     user = {'userId': uj['userId'], 'token': uj['token']}
 
-# https://api.hndwsm.com/tl/index/live/list
+# https://live-api.example.com/tl/index/live/list
 def livelist(pageNumber=1):
     header = getheader()
     sdict, sign = getsign()
     header = {**header, **sdict, **user, 'sign': sign, 'openId': openId}
     postdata = {"pageNumber": pageNumber, "pageSize": 40}
-    r = requests.post('https://api.hndwsm.com/tl/index/live/list',
+    r = requests.post('https://live-api.example.com/tl/index/live/list',
                       postdata.__str__(), headers=header)
     rj = r.json()
     ad = Appdec()
@@ -1174,7 +1161,7 @@ def livelist(pageNumber=1):
     lj = json.loads(llist)
     return lj
 
-# http://down.tsfsb.com/
+# http://cdn.example.com/
 def process(alllist):
     data = alllist['dataList']
     data.sort(key=lambda x: x["onlineUserCount"], reverse=True)
@@ -1183,9 +1170,9 @@ def process(alllist):
     chargeList = []
     for j in data:
         if 'coverIdentityUrl' in j and not j['coverIdentityUrl'].startswith('http'):
-            j['coverIdentityUrl'] = 'http://down.tsfsb.com/' + j['coverIdentityUrl']
+            j['coverIdentityUrl'] = 'http://cdn.example.com/' + j['coverIdentityUrl']
         if 'liveCoverUrl' in j and not j['liveCoverUrl'].startswith('http'):
-            j['liveCoverUrl'] = 'http://down.tsfsb.com/' + j['liveCoverUrl']
+            j['liveCoverUrl'] = 'http://cdn.example.com/' + j['liveCoverUrl']
         j['pullStreamUrl'] = j['pullStreamUrl'].split(',')
         j['lowDefinitionPullStreamUrl'] = j['lowDefinitionPullStreamUrl'].split(',')
         j['lowDefinitionPullStreamUrlH265'] = j['lowDefinitionPullStreamUrlH265'].split(',')
@@ -1220,11 +1207,11 @@ f = open('dec.json', 'w', encoding='utf8')
 json.dump(datalist(), f, indent=2, ensure_ascii=False, sort_keys=True)
 ```
 
-## libfqffmpeg
+## libcustomffmpeg
 
 在搞完 aliplayer 之后，对基础的音视频处理算是有了一个小经验，结合上次的经验，有了现在的进展。
 
-用 IDA PRO 打开 libfqffmpeg.so 之后，查看 exports 一栏，从头看到尾，有一个的命名非常可疑，叫做 decrypt。
+用 IDA PRO 打开 libcustomffmpeg.so 之后，查看 exports 一栏，从头看到尾，有一个的命名非常可疑，叫做 decrypt。
 
 进去一看，是用 openssl 解密的函数，查看 xref，发现只有一个函数 sub_B8228 调用了这个解密函数。
 
@@ -1536,7 +1523,7 @@ import logging
 from hexdump import hexdump
 from cryptography.hazmat.primitives.ciphers import Cipher, algorithms, modes
 
-parser = argparse.ArgumentParser(description='Dectypt FLV file that encrypted by libfqffmpeg.so, author tgMrZ')
+parser = argparse.ArgumentParser(description='Dectypt FLV file that encrypted by libcustomffmpeg.so, author tgMrZ')
 parser.add_argument('-d', '--debug', action='store_true', help='show debug info')
 parser.add_argument('-l', '--log', type=str, help='the log file path, by default log will output to console')
 parser.add_argument('-i', '--input', type=str, help='the encrypted flv file path', required=True)
@@ -1664,7 +1651,7 @@ To allow you executable file to run with python you will first need to download 
 
 #### HEVC
 
-这货竟然还实现了 FLV 对 HEVC 的支持，我他妈的也是醉了！RNM！完成了对 ffmpeg 的魔改，增加了对 FLV+HEVC 的支持。
+进一步分析发现，客户端竟然自行魔改了 FFmpeg，在私有协议上扩展了 FLV 封装 HEVC（H.265）的支持。
 
 播放是可以播放了，但现在全屏马赛克，并报错：
 
@@ -1683,8 +1670,8 @@ CABAC_MAX_BIN : 7
 
 ```javascript
 function hookSo1() {
-    var EVP_DecryptInit_ex = Module.findExportByName('libfqffmpeg.so', 'EVP_CipherInit_ex')
-    var EVP_DecryptUpdate = Module.findExportByName('libfqffmpeg.so', 'EVP_DecryptUpdate')
+    var EVP_DecryptInit_ex = Module.findExportByName('libcustomffmpeg.so', 'EVP_CipherInit_ex')
+    var EVP_DecryptUpdate = Module.findExportByName('libcustomffmpeg.so', 'EVP_DecryptUpdate')
 
     var a1;
     var a4;

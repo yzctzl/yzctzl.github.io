@@ -1,15 +1,15 @@
 ---
-title: "Crack QC"
+title: "实例 Q：某 Flutter 直播应用逆向分析"
 date: 2022-05-31
 tags: ["Android", "Flutter", "Smali"]
 aliases: ["/2022/QC3/"]
 featured: true
-description: "记录行业内拥有两百余个套壳分支的 Android Flutter 直播应用 QC 的完整逆向实战历程：从排查 BoringSSL 证书校验走过的弯路说起，逐步拆解 Java 层三段式简易 Dex 壳脱壳、阿里游戏盾插件通信、Frida Hook okio.ByteString 抓取明文载荷与过滤器分析，最终汇总为可复用的自动化脚本。"
+description: "记录某采用 Flutter 构建的直播应用（实例 Q）的完整逆向分析历程：从排查 BoringSSL 证书校验走过的弯路说起，逐步拆解 Java 层三段式简易 Dex 壳脱壳、安全盾插件通信、Frida Hook okio.ByteString 抓取明文载荷与过滤器分析，最终汇总为可复用的自动化脚本。"
 ---
 
 > 相关项目：[GitHub · yzctzl/QC3](https://github.com/yzctzl/QC3)
 
-xdj 之后 QC 是当之无愧的行业领头羊，20 年仅有几十个套壳 App，21 年底就有 150+ 的套壳 app，到目前已经有 200+ 套壳，这些套壳都是使用 QC 的主播资源，然后上自家游戏和 df。
+实例 Q 是某类采用 Flutter 构建、衍生套壳众多的直播应用（同类壳应用数量超过 200 个，共用上游音视频接口）。本文记录对其脱壳与网络通信层的逆向分析过程。
 
 ## 误入歧途
 
@@ -50,7 +50,7 @@ function hook(){
             let ret = this.onMethodCall(methodCall, result);
             let mc = Java.cast(methodCall, MethodCall);
             if (mc.method.value == 'initEx') {
-                var key = 'cd/jsWS6Noql+UlpgSadL1wMHQ/gO6lZqZ+slgt3MtAJS3WoVON5c9v1zWteoqImeZeuh377bVOcowhCUD5TNN0wA5uT0CxgrURzMPv7O2EMXMXEG9EK8I6rvRjJ08TgnA3tnKmzbCuXyJyHknNVMkWBoVxDnaLmGIu3Zkw0M1LMn3wm+e7OceZd0RbXJGenSxDcyIMaRkDQVy6J2NeVI26MRF+uIaeT0UuAaHJ3bVmNEJr/6DxiQhMyeEIFFczE4dAZVbUHjv5I/T4nvyeY+ibeAPEdaAdUu2yVbk/x9NOBfaqi/iVyyEPf2bXtR3qk0udk6kSRBp4K4vTDppcGMzQtOpYUqPZ/hI6/1sIuJGUZ84Vc3IBLtOqtDBlO0hyYb16VqWf51u2VnjwYj0pexoBjFKTypT3fhbvS4OS/rmNCaO1WMKkkEDNXlWhnfa+2DXk/A1vkE3zl1Ev+II1O/Askt9p566LyHFyGsfJzKoO5f8ZTzLOdAH8khSxLZSRMR+KBPejdFqzYBxQEOM1nXId+fW6jzEjBhqlce+mJga8Iu502YtAvDK/DsGgCQ1MSQ08N/hu/ONiw4JZ0CU2z5P0ByEJRCzVOOPTAcyoVHKXAPr7a4b6aAb8Xc3CUxNOt1LBHY88UuaqYISFgPfP2xBZNlOMErdS/kjMvbnk6IYIJ2C9gZFFvefroqvpcPeifTvyaUo0jgH+ZQJ4ALb8Cpku8i2V37LTGtpoa7/rkBGXUr5AFoXt7bG7Lkqg2+lcLEjdF2L99lS73I8KKI2nRCgwbaVHT//KzDIp2bhObyNdVf6wXDzu/1ofuvsRXXD/QFXt4HGg9TTpfJd7UIfIE47EMY+q7WVbxRTSYsY5cLWR3BNf1EBecn4YSmmJ1TsHGo9WmS5vWoQGJMCbDwHBecmkZosxTs5KqXo6eaxH5ObeqL9fHhyKGGbAWPFPmprU6hKIv9NH3JXIKs/vxRIIbuyZOUUBndIaEZTncTtidlkxJgxjkmiGId1euCJsw79RCTkStnIU/xNi1jI6SlPKBylVY6M6uimw4ahUb74pziKFjJEYFOSC3m74AOFpTTHn3qsv1frFNfONHiMbG+X5f8BWYvhG++HJkkCvYcK2qI1vzG5WllAvx0BvVuoUAhxK/7UI+8BqvLg6m5u+OdFa91V2lOhAcErbwRGVWWbqmrRfh1oOs4jyy1a6go5UyXMtMUKYN1tfXkf06ZcP0Q5lqVH71aJc8VTdms0Yufv+m4pPbREtB3PJ3zUQZDRXaifEQOtWC7Eqj3XFe8LU9ahClmBhHO6+831AhNNLqTBgWtSNODGm3601QCNppDCHhXBcvsx7gE1mhS1oXCTtaX91/EHwmSMruPPlEeRkspJcOtwLBZGcQ4KVQazbHRLBI+rWdiITHBmLbU+XMCMKN3Y0teeoUHKy+jR7lfcQNc1kDL4VwHwr8X7B8GHhvOt6SKizCind2a2NfSg2tzYqJq99Kem4ay+eGVv5/reB+iIOc+TpvjxQrP64ZF4qNl5/mICyP/F4HdgRCEdldziv9SOfryDGj4noulTAP2KIS5hUYut5jmTa8aMtEhJW4xuflMq+obQ8JmidsjpIqaTwiFIriDJmVJI0SdxKWwQbDWSqN8Lnn6wfr9b3oq7uG75Iha1CMGyIgJJVahhlaCDm0AKKCfN31iMJM8GC5IE1e+24NZfsHPyDNfIluUaNueW5ygQoHzzvq9WNWviW9eBRRQlx3uaq86VIfuPWp0Qc6N8BP7muzCbWiC4sECcx6t7yHQEERgDfR/ZoaAfT2cCFJHIIFDp27pqA2VBslRrpprrwswmY='
+                var key = '<REDACTED_APP_KEY>'
                 if(mc.argument("appKey") != key){
                     console.log('appKey: ' + mc.argument("appKey"))
                     console.log('token : ' + mc.argument("token"))

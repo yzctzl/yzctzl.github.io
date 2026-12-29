@@ -1,5 +1,5 @@
 ---
-title: "aliplayer 逆向分析"
+title: "Aliplayer 加密视频流逆向分析"
 date: 2021-04-16
 tags: ["crawler", "Web", "JSVMP"]
 aliases: ["/2021/aliplayer/"]
@@ -13,7 +13,7 @@ description: "面向阿里云 Web 播放器 aliplayer 2.9.x 私有加密机制�
 
 ### 基本信息
 
-目标网站：<https://www.ttgame.net/course/video/1>
+目标网站：<https://www.example.com/course/video/1>
 
 目标的帮助文档：<https://www.alibabacloud.com/help/zh/doc-detail/125579.htm>
 
@@ -319,9 +319,9 @@ case 50:
 
 ```
 https://vod.cn-shanghai.aliyuncs.com/?
-AccessKeyId=STS.NTQjdSinEj5w48GbKhRKRqnbz&
+AccessKeyId=STS.<REDACTED_ACCESS_KEY_ID>&
 Action=GetPlayInfo&
-AuthInfo={"CI":"zWr678OZfpobCs5lUn/fJJGj6uJwbzzBhRcO73/ef+lSP6mn+cJ94v2lEjpPbpP1","Caller":"bvVtjHFVBjo9sajhvizAu3UfAhXkdP7eXp72anfOvME=","ExpireTime":"2021-08-12T13:16:25Z","MediaId":"e3d536a098784c0fa612815d816ac9ae","PlayDomain":"video.87fun.com","Signature":"uG8uAkGT+aRCemRu/WqZgq/F53g="}&
+AuthInfo={<REDACTED_AUTH_INFO>}&
 AuthTimeout=7200&
 Channel=HTML5&
 Format=JSON&
@@ -329,15 +329,15 @@ Formats=&
 PlayConfig={"PreviewTime":0}&
 PlayerVersion=2.8.2&
 Rand=AQi7CV1eVvU1wc3C97wCzXpLlgTpXO3Jck1rF/w94qQeDNw0PwcYNJx3SBG9mV44wxhUai8jddgn5dEfuvl2GA==&
-ReAuthInfo={}&
-SecurityToken=CAIShwN1q6Ft5B2yfSjIr5fkId7nhLFk3fecNh72hks9XsR+nqvJmDz2IH1EfnloAOkasPwzlWtR6fwelrMqGsIeGRWVPZIhtcgKqFLwJpLFst2J6r8JjsUG6JQv0FmpsvXJasDVEfl2E5XEMiIR/00e6L/+cirYpTXHVbSClZ9gaPkOQwC8dkAoLdxKJwxk2t14UmXWOaSCPwLShmPBLUxmvWgGl2Rzu4uy3vOd5hfZp1r8xO4axeL0PoP2V81lLZplesqp3I4Sc7baghZU4glr8qlx7spB5SyVktyWGUhJ/zaLIoit7NpjfiB0eoQAPopFp/X6jvAawPLUm9bYxgphB8R+Xj7DZYaux7GzeoWTO80+aKzwNlnUz9mLLeOViQ4/Zm8BPw44ELhIaF0IUExzFmqCd/X4ogyQO17yGpLoiv9mjcBHqHzz5sePKlS1RLGU7D0VIJdUbTlzak5MjTS4K/NYK1AdKAo4XeqPMax3bQFDr53vsTbbXzZb0mptuPnzd1QICFfMlEeUGoABbNIXgnHlqfHlVA1TgyZXZgjybrSAwac2kXbomEgSloqUn9x6DRjvX0orokFsSnEd99afVKsEcThWe06Jqowh1CDvkk8NAKwBVFSq/jmap76vkWKmMoix1Rym9Y9IsoRE8t61+RGWa+MiADACbO9Nr2muSNDNy42+BUuoIdtLPOg=&
+ReAuthInfo={<REDACTED_AUTH_INFO>}&
+SecurityToken=<REDACTED_SECURITY_TOKEN>&
 SignatureMethod=HMAC-SHA1&
 SignatureNonce=668f517b-6031-495d-8a70-8a2456a2f563&
 SignatureVersion=1.0&
 StreamType=video&
 Version=2017-03-21&
 VideoId=e3d536a098784c0fa612815d816ac9ae&
-Signature=V2JtxHFLxalJXyMSoVIkCyty70s=
+Signature=<REDACTED_SIGNATURE>
 ```
 
 #### playauth
@@ -346,17 +346,17 @@ Signature=V2JtxHFLxalJXyMSoVIkCyty70s=
 
 ```javascript
 {
-    "SecurityToken": "CAIShwN1q6Ft5B2yfSjIr5fkId7nhLFk3fecNh72hks9XsR+nqvJmDz2IH1EfnloAOkasPwzlWtR6fwelrMqGsIeGRWVPZIhtcgKqFLwJpLFst2J6r8JjsUG6JQv0FmpsvXJasDVEfl2E5XEMiIR/00e6L/+cirYpTXHVbSClZ9gaPkOQwC8dkAoLdxKJwxk2t14UmXWOaSCPwLShmPBLUxmvWgGl2Rzu4uy3vOd5hfZp1r8xO4axeL0PoP2V81lLZplesqp3I4Sc7baghZU4glr8qlx7spB5SyVktyWGUhJ/zaLIoit7NpjfiB0eoQAPopFp/X6jvAawPLUm9bYxgphB8R+Xj7DZYaux7GzeoWTO80+aKzwNlnUz9mLLeOViQ4/Zm8BPw44ELhIaF0IUExzFmqCd/X4ogyQO17yGpLoiv9mjcBHqHzz5sePKlS1RLGU7D0VIJdUbTlzak5MjTS4K/NYK1AdKAo4XeqPMax3bQFDr53vsTbbXzZb0mptuPnzd1QICFfMlEeUGoABbNIXgnHlqfHlVA1TgyZXZgjybrSAwac2kXbomEgSloqUn9x6DRjvX0orokFsSnEd99afVKsEcThWe06Jqowh1CDvkk8NAKwBVFSq/jmap76vkWKmMoix1Rym9Y9IsoRE8t61+RGWa+MiADACbO9Nr2muSNDNy42+BUuoIdtLPOg=",
-    "AuthInfo": "{\"CI\":\"zWr678OZfpobCs5lUn/fJJGj6uJwbzzBhRcO73/ef+lSP6mn+cJ94v2lEjpPbpP1\",\"Caller\":\"bvVtjHFVBjo9sajhvizAu3UfAhXkdP7eXp72anfOvME=\",\"ExpireTime\":\"2021-08-12T13:16:25Z\",\"MediaId\":\"e3d536a098784c0fa612815d816ac9ae\",\"PlayDomain\":\"video.87fun.com\",\"Signature\":\"uG8uAkGT+aRCemRu/WqZgq/F53g=\"}",
+    "SecurityToken": "<REDACTED_SECURITY_TOKEN>",
+    "AuthInfo": "<REDACTED_AUTH_INFO>"CI\":\"zWr678OZfpobCs5lUn/fJJGj6uJwbzzBhRcO73/ef+lSP6mn+cJ94v2lEjpPbpP1\",\"Caller\":\"bvVtjHFVBjo9sajhvizAu3UfAhXkdP7eXp72anfOvME=\",\"ExpireTime\":\"2021-08-12T13:16:25Z\",\"MediaId\":\"e3d536a098784c0fa612815d816ac9ae\",\"PlayDomain\":\"video.example.com\",\"Signature\":\"uG8uAkGT+aRCemRu/WqZgq/F53g=\"}",
     "VideoMeta": {
         "Status": "Normal",
         "VideoId": "e3d536a098784c0fa612815d816ac9ae",
         "Title": "GOM_JS_01_DBC2000.mp4",
-        "CoverURL": "https://video.87fun.com/e3d536a098784c0fa612815d816ac9ae/snapshots/b114172681bb4d31ad9544c19eae9a33-00005.jpg",
+        "CoverURL": "https://video.example.com/e3d536a098784c0fa612815d816ac9ae/snapshots/b114172681bb4d31ad9544c19eae9a33-00005.jpg",
         "Duration": 289.066
     },
-    "AccessKeyId": "STS.NTQjdSinEj5w48GbKhRKRqnbz",
-    "PlayDomain": "video.87fun.com",
+    "AccessKeyId": "STS.<REDACTED_ACCESS_KEY_ID>",
+    "PlayDomain": "video.example.com",
     "AccessKeySecret": "B198GPkJVhTjn5QNfbaXDTbNt2xBN5k6uy2xha3unNeE",
     "Region": "cn-shanghai",
     "CustomerId": 1953419819345199
@@ -412,7 +412,9 @@ gBLHdydsftMVPNHrRuPKQNZRslWE1vvgx80w9lCllIUCAwEAAQ==
 
 在 d == 374 之前，取得了随机串，这个随机串也被存储到了 `s[137]` 中。
 
-在 d == 374 时，执行加密。 <WRAP center round important 80%> RSA 加密每次的结果都是不相同的。那如何判断使用了哪种 padding 呢？如果单步执行不难发现是 `PKCS1_V1_5`，或者可以直接搜索关键词 `pkcs`/`oaep`，后者无结果，前者相关的有一个函数正好位于 `vnskak` 中这就是 posdk 类；此外还可以用请求尝试的方式，不正确的 padding 会提醒 `SignatureNonce` 失效。
+在 d == 374 时，执行加密。
+
+> RSA 加密每次的结果都是不相同的。那如何判断使用了哪种 padding 呢？如果单步执行不难发现是 `PKCS1_V1_5`，或者可以直接搜索关键词 `pkcs`/`oaep`，后者无结果，前者相关的有一个函数正好位于 `vnskak` 中这就是 posdk 类；此外还可以用请求尝试的方式，不正确的 padding 会提醒 `SignatureNonce` 失效。
 
 #### Signature
 
@@ -576,7 +578,7 @@ def allinone(customurl, num):
     db[num] = data
     time.sleep(2)
 
-baseurl = r'https://www.ttgame.net/course/video/'
+baseurl = r'https://www.example.com/course/video/'
 
 for i in range(1, 638):
     allinone(baseurl + str(i), str(i))
@@ -598,7 +600,7 @@ file.close()
         "CreationTime": "2020-01-20T01:59:29Z",
         "Title": "GOM_JS_01_DBC2000.mp4",
         "MediaType": "video",
-        "CoverURL": "https://video.87fun.com/e3d536a098784c0fa612815d816ac9ae/snapshots/b114172681bb4d31ad9544c19eae9a33-00005.jpg",
+        "CoverURL": "https://video.example.com/e3d536a098784c0fa612815d816ac9ae/snapshots/b114172681bb4d31ad9544c19eae9a33-00005.jpg",
         "Duration": "289.066",
         "OutputType": "cdn"
     },
@@ -620,7 +622,7 @@ file.close()
                 "PreprocessStatus": "UnPreprocess",
                 "Format": "m3u8",
                 "EncryptType": "AliyunVoDEncryption",
-                "PlayURL": "https://video.87fun.com/e3d536a098784c0fa612815d816ac9ae/be5d488683d445898197978de4a69cf5-3f67ac71ee44d93c9b0aa1318b691264-od-S00000001-100000-encrypt-stream.m3u8",
+                "PlayURL": "https://video.example.com/e3d536a098784c0fa612815d816ac9ae/be5d488683d445898197978de4a69cf5-3f67ac71ee44d93c9b0aa1318b691264-od-S00000001-100000-encrypt-stream.m3u8",
                 "NarrowBandType": "0",
                 "Plaintext": "Is5rfIvn2me+mc0V6E7ygYtwDvhoD3kt1q/IXFwy698=",
                 "CreationTime": "2020-01-20T01:59:35Z",

@@ -1,19 +1,19 @@
 ---
-title: "Crack VQ"
+title: "某码流分析工具的授权校验分析"
 date: 2022-09-08
-tags: ["AV", "Piracy", "x64dbg", "firda"]
+tags: ["AV", "Reverse", "x64dbg", "Frida"]
 aliases: ["/2022/VQ/"]
 ---
 
 ## 概况
 
-音视频的码流分析工具在做音视频编码的学习研究中一直是最强利器，目前该领域的专业软件包括：Elecard 和 ViCue，由于 Elecard 使用 HASP SL 导致破解异常困难，本文就从 ViCue 入手，分析与破解其两款产品。
+音视频的码流分析工具在音视频编码学习与研究中非常实用。部分商业码流分析软件采用了 `LimeLM` / `TurboActivate` 作为本地授权保护方案。本文仅从逆向分析与安全研究视角，记录对其两款客户端（下称产品 P 与产品 A）授权校验流程的分析笔记。
 
-ViCue 使用 LimeLM 来保护产品，这款防护工具网上已经有一些研究了，可以从 API 调用入手。
+由于 `LimeLM` 依赖标准导出的客户端校验 API，可以直接从其 API 调用链入手追踪校验逻辑。
 
-## VQP
+## 产品 P
 
-经过 x64dbg 和 IDA Pro 联动调试，仅需要修改两个跳转即可完美跳过。
+经过 x64dbg 和 IDA Pro 联动调试，定位到关键分支位于两处条件跳转：
 
 ### main
 
@@ -39,11 +39,11 @@ ViCue 使用 LimeLM 来保护产品，这款防护工具网上已经有一些研
 
 ![跳到函数尾部的逻辑](./2.2.02.png)
 
-## VQA
+## 产品 A
 
-VQA 的调用方式更加隐蔽，而且使用了混淆，使得直接修改调用，变得困难了。
+产品 A 的调用方式更加隐蔽，且引入了混淆，静态直接追踪调用点比较困难。
 
-因为可以无限制试用，那一种思路是：hook turoboactivate.dll 的返回值，绕过三天试用。
+由于软件提供试用机制，动态分析的思路是 Hook `TurboActivate.dll` 的导出函数，观察其参数与返回值流转。
 
 ### 试用
 
@@ -87,10 +87,10 @@ Interceptor.attach(TA_IsActivated, {
 });
 ```
 
-若要能够无感启动与关闭，可以使用 bat + vbs 脚本：
+若要配合本地环境自动拉起调试脚本，可以使用批处理配合 VBS 静默执行：
 
-```text
-(F:\App\miniconda3\Scripts\activate.bat F:\App\miniconda3\) && conda activate re && frida ./VQAnalyzer.exe -l vqhook.js
+```bat
+(F:\App\miniconda3\Scripts\activate.bat F:\App\miniconda3\) && conda activate re && frida ./Analyzer.exe -l hook.js
 ```
 
 ```vb

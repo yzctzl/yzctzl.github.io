@@ -102,9 +102,9 @@
 
 .post-row-link {
   display: grid;
-  grid-template-columns: 90px minmax(0, 1fr);
+  grid-template-columns: 84px minmax(0, 1fr);
   align-items: baseline;
-  gap: 16px;
+  gap: 14px;
   padding: 9px 0;
   cursor: pointer;
   transition: opacity 0.15s ease;
@@ -140,7 +140,7 @@
   display: flex;
   align-items: baseline;
   justify-content: space-between;
-  gap: 4px 16px;
+  gap: 4px 12px;
   flex-wrap: wrap;
 }
 
@@ -153,7 +153,7 @@
 
 .post-row-title {
   font-family: var(--font-serif);
-  font-size: 1.02rem;
+  font-size: 1.0625rem;
   font-weight: 600;
   color: var(--text);
   letter-spacing: -0.01em;
@@ -176,9 +176,10 @@
 .post-row-desc {
   margin: 3px 0 0;
   font-family: var(--font-serif);
-  font-size: 0.89rem;
+  font-size: 0.9375rem;
+  font-weight: 440;
   color: var(--text-secondary);
-  line-height: 1.58;
+  line-height: 1.6;
   display: -webkit-box;
   -webkit-line-clamp: 5;
   -webkit-box-orient: vertical;
@@ -192,10 +193,10 @@
   display: flex;
   flex-wrap: wrap;
   justify-content: flex-end;
-  gap: 8px;
+  gap: 6px;
   margin-left: auto;
   font-family: var(--font-mono);
-  font-size: 0.72rem;
+  font-size: 0.7rem;
   color: var(--text-muted);
   white-space: nowrap;
   cursor: default;

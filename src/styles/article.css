@@ -89,7 +89,7 @@
 
 .toc-crumb-title {
   font-family: var(--font-serif);
-  font-size: 0.92rem;
+  font-size: 0.9375rem;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -171,9 +171,9 @@
 
 .toc-item-title {
   font-family: var(--font-serif);
-  font-size: 0.91rem;
+  font-size: 0.9375rem;
   color: var(--text-secondary);
-  line-height: 1.4;
+  line-height: 1.45;
   min-width: 0;
   transition: color 0.12s ease;
 }
@@ -330,11 +330,13 @@
 /* End Typst PDF Bar */
 
 /* ==========================================================================
-   Prose Typography (Comfortable unclipped line-height + Compact block gaps)
+   Prose Typography (Integer 17px + variable weight 440 prevents Noto Serif SC
+   bottom hairline stroke dropout on 1x displays, while keeping compact block gaps)
    ========================================================================== */
 .prose {
   font-family: var(--font-serif);
-  font-size: 1.02rem;
+  font-size: 1.0625rem;
+  font-weight: 440;
   line-height: 1.74;
   letter-spacing: 0.008em;
   color: var(--text);
@@ -370,8 +372,8 @@
 }
 
 .prose h4 {
-  font-size: 1.02rem;
-  margin: 0.8em 0 0.22em;
+  font-size: 1.0625rem;
+  margin: 1.15em 0 0.28em;
 }
 
 .prose p {

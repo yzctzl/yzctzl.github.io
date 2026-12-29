@@ -7,7 +7,7 @@ description: "基于 iDroid v0.12.0 系统整理该项目所涉及的最底层�
 ---
 
 > **背景说明**  
-> 本文基于 [**iDroid (v0.12.0)**](https://github.com/tiann/iDroid/tree/v0.12.0) 版本，系统整理该项目所涉及的最底层硬件与双内核原理。从 ARM64 处理器、虚拟内存、多核并发与同步、信号与文件描述出发，梳理 Linux 与 XNU 两套内核的本质分叉，以及移动 GPU 微架构与 Metal → Vulkan 翻译底座，为后续拆解 Android 与 iOS 两侧全栈机制打下共同的底层基础。
+> 本文由 Gemini 协助梳理，基于 [**iDroid (v0.12.0)**](https://github.com/tiann/iDroid/tree/v0.12.0) 版本，系统整理该项目所涉及的最底层硬件与双内核原理。从 ARM64 处理器、虚拟内存、多核并发与同步、信号与文件描述出发，梳理 Linux 与 XNU 两套内核的本质分叉，以及移动 GPU 微架构与 Metal → Vulkan 翻译底座，为后续拆解 Android 与 iOS 两侧全栈机制打下共同的底层基础。
 
 ---
 

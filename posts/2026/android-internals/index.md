@@ -7,7 +7,7 @@ description: "基于 iDroid v0.12.0 系统整理宿主机 Android 侧涉及的�
 ---
 
 > **背景说明**  
-> 本文承接 [iDroid 基石（一）：CPU、虚拟内存、并发与 Linux / XNU](/posts/2026/cpu-and-kernel/)，基于 [**iDroid (v0.12.0)**](https://github.com/tiann/iDroid/tree/v0.12.0) 版本系统整理宿主机 **Android** 侧涉及的底层系统原理：从两阶段 `init`、`Zygote`/ART 寄存器机与 GC/CoW 静止机制、`specializeAppProcess()` 逐系统调用降权与四重沙箱拦截，到 Bionic TLS/SCS/Scudo、`linker64` 命名空间与 Hidden API 边界、Binder 驱动双页表映射与完整 C 结构体事务轨迹，一直拆解到 SurfaceFlinger/`DispSync`/`AHardwareBuffer`/双向 Sync Fence/HWC 合成规则/Vulkan 驱动替换、`MediaCodec`、`AudioTrack` 无锁环、输入/传感器/蓝牙/Camera2 与分区存储框架。
+> 本文由 Gemini 协助梳理，承接 [iDroid 基石（一）：CPU、虚拟内存、并发与 Linux / XNU](/posts/2026/cpu-and-kernel/)，基于 [**iDroid (v0.12.0)**](https://github.com/tiann/iDroid/tree/v0.12.0) 版本系统整理宿主机 **Android** 侧涉及的底层系统原理：从两阶段 `init`、`Zygote`/ART 寄存器机与 GC/CoW 静止机制、`specializeAppProcess()` 逐系统调用降权与四重沙箱拦截，到 Bionic TLS/SCS/Scudo、`linker64` 命名空间与 Hidden API 边界、Binder 驱动双页表映射与完整 C 结构体事务轨迹，一直拆解到 SurfaceFlinger/`DispSync`/`AHardwareBuffer`/双向 Sync Fence/HWC 合成规则/Vulkan 驱动替换、`MediaCodec`、`AudioTrack` 无锁环、输入/传感器/蓝牙/Camera2 与分区存储框架。
 
 ---
 

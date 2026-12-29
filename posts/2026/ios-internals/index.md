@@ -7,7 +7,7 @@ description: "基于 iDroid v0.12.0 系统整理客体 iOS（Darwin / XNU）侧�
 ---
 
 > **背景说明**  
-> 本文承接 [iDroid 基石（一）：CPU、虚拟内存、并发与 Linux / XNU](/posts/2026/cpu-and-kernel/) 与 [iDroid 基石（二）：Zygote/ART、沙箱、Binder 与图形外设](/posts/2026/android-internals/)，基于 [**iDroid (v0.12.0)**](https://github.com/tiann/iDroid/tree/v0.12.0) 版本系统整理客体 **iOS（以及同源的 iPadOS / macOS / watchOS / tvOS）** 侧涉及的全栈底层原理：从 Mach `ipc_space` 与权限代数、BSD `kqueue`/Turnstile/NECP、APFS/SSV/AEA/Cryptex，到 Mach-O/`dyld_shared_cache` Slide v5、`launchd` PID 1、IOKit 设备树/`IOSurface`/Metal/`AudioServerPlugIn`，以及 SEP/CodeSign/Seatbelt 与核心守护进程生态。
+> 本文由 Gemini 协助梳理，承接 [iDroid 基石（一）：CPU、虚拟内存、并发与 Linux / XNU](/posts/2026/cpu-and-kernel/) 与 [iDroid 基石（二）：Zygote/ART、沙箱、Binder 与图形外设](/posts/2026/android-internals/)，基于 [**iDroid (v0.12.0)**](https://github.com/tiann/iDroid/tree/v0.12.0) 版本系统整理客体 **iOS（以及同源的 iPadOS / macOS / watchOS / tvOS）** 侧涉及的全栈底层原理：从 Mach `ipc_space` 与权限代数、BSD `kqueue`/Turnstile/NECP、APFS/SSV/AEA/Cryptex，到 Mach-O/`dyld_shared_cache` Slide v5、`launchd` PID 1、IOKit 设备树/`IOSurface`/Metal/`AudioServerPlugIn`，以及 SEP/CodeSign/Seatbelt 与核心守护进程生态。
 
 ---
 

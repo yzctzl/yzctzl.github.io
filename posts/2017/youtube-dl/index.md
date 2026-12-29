@@ -6,6 +6,8 @@ description: "Windows 下 youtube-dl 与 FFmpeg 的安装配置、完整命令�
 ---
 
 > 本文同时发表在 [博客园 — youtube-dl 安装和用法](https://www.cnblogs.com/yaoz/p/6870187.html)。
+>
+> **2021 补充**：鉴于 `youtube-dl` 长期未更新，后续已转向维护更活跃的 [yt-dlp](https://github.com/yt-dlp/yt-dlp)，命令参数基本兼容。
 
 以 Windows 为例，记录 `youtube-dl` 的安装配置及常用参数速查。
 
@@ -13,7 +15,7 @@ description: "Windows 下 youtube-dl 与 FFmpeg 的安装配置、完整命令�
 
 1. 下载安装 [Python](https://www.python.org/downloads/windows/) 并勾选添加到 `PATH`。
 2. 下载 [FFmpeg](http://ffmpeg.zeranoe.com/builds/) 解压，在 *控制面板 → 高级系统设置 → 环境变量 → PATH* 中添加解压后的 `bin` 文件夹路径。
-3. 打开 `cmd` 执行安装或升级：
+3. 打开 `cmd` 执行安装或升级（也可直接从 [GitHub Releases](https://github.com/ytdl-org/youtube-dl/releases/) 下载独立二进制）：
 
    ```bash
    pip install youtube-dl            # 安装
@@ -134,7 +136,22 @@ Usage: youtube-dl [OPTIONS] URL [URL...]
     --no-progress                    隐藏进度条
     --console-title                  在控制台标题栏显示进度
     -v, --verbose                    打印详细调试信息
+    --dump-pages                     以 Base64 打印下载页面用于调试
+    --write-pages                    将中间页面写入当前目录用于调试
     --print-traffic                  打印 HTTP 流量
+    -C, --call-home                  联系 youtube-dl 服务器进行调试
+    --no-call-home                   不联系 youtube-dl 服务器进行调试
+
+兼容性与绕过选项（Workarounds）:
+    --encoding ENCODING              强制指定编码（实验）
+    --no-check-certificate           禁用 HTTPS 证书验证
+    --prefer-insecure                使用非加密连接获取视频信息（仅 YouTube）
+    --user-agent UA                  指定自定义 User-Agent
+    --referer URL                    指定自定义 Referer
+    --add-header FIELD:VALUE         添加自定义 HTTP 请求头（可多次使用）
+    --bidi-workaround                修复缺少双向文本支持的终端显示
+    --sleep-interval SECONDS         每次下载前休眠秒数（配合 --max-sleep-interval 可设为随机下限）
+    --max-sleep-interval SECONDS     随机休眠上限秒数
 
 格式、字幕、验证与后处理:
     -f, --format FORMAT              选择视频格式代码
@@ -154,6 +171,9 @@ Usage: youtube-dl [OPTIONS] URL [URL...]
     -2, --twofactor TWOFACTOR        双因素验证码
     -n, --netrc                      使用 .netrc 凭据
     --video-password PASSWORD        视频访问密码
+    --ap-mso MSO                     Adobe Pass 运营商（MSO）标识（--ap-list-mso 查看列表）
+    --ap-username USERNAME           Adobe Pass 账号
+    --ap-password PASSWORD           Adobe Pass 密码
     -x, --extract-audio              提取纯音频
     --audio-format FORMAT            音频格式（best/aac/flac/mp3/m4a/opus/vorbis/wav）
     --audio-quality QUALITY          音频质量（0 最好到 9 最差，默认 5）
@@ -164,6 +184,11 @@ Usage: youtube-dl [OPTIONS] URL [URL...]
     --embed-subs                     将字幕嵌入视频（mp4/webm/mkv）
     --embed-thumbnail                将缩略图嵌入音频封面
     --add-metadata                   写入元数据
+    --metadata-from-title FORMAT     从标题解析并写入元数据（如 "%(artist)s - %(title)s"）
+    --xattrs                         将元数据写入文件扩展属性（xattrs）
+    --fixup POLICY                   自动修复已知文件问题（never/warn/detect_or_warn）
+    --prefer-ffmpeg                  后处理优先使用 FFmpeg（相对 avconv）
+    --ffmpeg-location PATH           指定 FFmpeg/avconv 二进制所在目录或路径
     --exec CMD                       下载完成后执行命令（如 --exec 'adb push {} /sdcard/Music/ && rm {}'）
     --convert-subs FORMAT            转换字幕格式（srt/ass/vtt）
 ```

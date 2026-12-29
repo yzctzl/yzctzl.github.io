@@ -5,7 +5,10 @@ tags: ["AV", "HLS", "TS"]
 aliases: ["/2021/MPEG2_TS/"]
 ---
 
-仔细阅读文档 H.222.0 中的 2.4.3 和 2.4.4 两节，以及 DVB 中的 5 章。
+- H.222.0 规范：<https://www.itu.int/rec/dologin_pub.asp?lang=e&id=T-REC-H.222.0-201703-T!Amd7!PDF-E&type=items>
+- DVB 规范：<https://www.etsi.org/deliver/etsi_en/300400_300499/300468/01.03.01_60/en_300468v010301p.pdf>
+
+仔细阅读文档 H.222.0 中的 2.4.3 和 2.4.4 两节，以及 DVB 中的第 5 章。
 
 ## 综述
 

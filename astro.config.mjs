@@ -21,6 +21,7 @@ import {
   remarkPromoteDisplayMath,
   rehypeTableWrap,
   rehypeExternalLinks,
+  rehypeExternalImages,
   shikiCodeBlockTransformer,
 } from './src/lib/markdown-plugins.mjs';
 import { standaloneDevIntegration } from './src/lib/standalone-integration.mjs';
@@ -75,6 +76,7 @@ export default defineConfig({
       ],
       rehypeTableWrap,
       rehypeExternalLinks,
+      rehypeExternalImages,
     ],
   },
 

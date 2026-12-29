@@ -201,6 +201,22 @@ export function rehypeExternalLinks() {
 }
 
 /**
+ * Rehype 插件：为外链 `<img>` 自动附加 `referrerpolicy="no-referrer"`。
+ * 避免博客园等第三方图床因 Referer 防盗链返回 403，同时不影响整页 Referer（如 Giscus 评论）。
+ */
+export function rehypeExternalImages() {
+  return (tree) => {
+    visit(tree, 'element', (node) => {
+      if (node.tagName !== 'img') return;
+      const src = node.properties?.src;
+      if (typeof src === 'string' && /^https?:\/\//i.test(src)) {
+        node.properties.referrerPolicy = 'no-referrer';
+      }
+    });
+  };
+}
+
+/**
  * Parse highlight line specs like `{1,3-5}` or `hl=1,3-5`
  */
 function parseHighlightLines(metaRaw) {
